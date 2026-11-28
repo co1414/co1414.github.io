@@ -1282,6 +1282,20 @@
 .bf-mission-history summary {cursor:pointer}
 .bf-mission-history ol {margin-block:7px 0;padding-inline-start:24px}
 .bf-mission-unlock {margin-block:10px;padding:9px 12px;border:1px solid #b88d56;border-radius:6px;background:#282235;color:#f5e6c8}
+.bf-release-history {display:grid;gap:10px;max-width:850px}
+.bf-release-entry {
+  min-width:0;
+  background:linear-gradient(122deg,#1b2a40f7,#101a2df0);
+  border:1px solid var(--menu-edge);
+  border-radius:8px;
+}
+.bf-release-entry:first-child {border-inline-start:2px solid var(--menu-bronze)}
+.bf-release-entry summary {padding:12px 14px;cursor:pointer;line-height:1.6}
+.bf-release-entry summary:focus-visible {outline:2px solid var(--teal);outline-offset:-3px;border-radius:8px}
+.bf-release-entry time {display:inline-block;margin-inline:5px 12px;color:#efd6a2;font-variant-numeric:tabular-nums}
+.bf-release-entry strong {color:#f5edf0;overflow-wrap:anywhere}
+.bf-release-entry ul {margin:0 14px 14px;padding-inline-start:24px;color:#d6dfed;line-height:1.65}
+.bf-release-entry li+li {margin-block-start:5px}
 @container (max-width:620px) {
   .bf-mission-grid {grid-template-columns:1fr}
 }
@@ -8669,6 +8683,31 @@ SOFTWARE.
   const B=K.Boundary, original=K.mount;
   const difficulties=['入門','標準','上級'];
   const lessonSlots=['上ラインの前列','下ラインの前列','上ラインの後列','下ラインの後列'];
+  const releaseHistory=[
+    {date:'2026-11-29',title:'ゲーム内に更新履歴を追加',changes:[
+      'ゲームメニューの「更新履歴」から、公開済みの変更を日付順に確認できます。'
+    ]},
+    {date:'2026-11-28',title:'汎用ユニットのタイプを整理',changes:[
+      '汎用ユニットのタイプを「生命」と「物質」に統一しました。',
+      'アメーバァとメンインブラックの効果説明を、発動条件と効果がすぐ分かる表記に変更しました。'
+    ]},
+    {date:'2026-11-26',title:'攻撃間隔と週替わり戦を調整',changes:[
+      '全ユニットの攻撃間隔を25％延ばし、配置やスペルの入力に使える時間を増やしました。',
+      '週替わり戦の初回勝利で、その週の報酬として素材値36を受け取れます。',
+      '星幕劇団のサンプルデッキとバトルモードの相手編成を、ヒーローとヴィランを交互に出して喝采を得る戦い方に合わせて更新しました。',
+      '公開トップへ戻った後も、バトルとオンライン対戦で前回使った陣営と保存デッキをそれぞれ呼び出せます。'
+    ]},
+    {date:'2026-11-25',title:'はじめての方向けの案内とオンライン戦績',changes:[
+      '公開トップからゲームメニューへ直接進めるようにし、初めて遊ぶ方にチュートリアルを案内します。',
+      'オンライン対戦で表示するユーザー名を設定し、累計勝利数や勝率を確認できます。',
+      '同じ場にヒーローがいる時にヴィランを、ヴィランがいる時にヒーローを出すと喝采を獲得します。',
+      '撃破報酬でSRかURを獲得すると、次の確定報酬までの勝利数をリセットします。'
+    ]},
+    {date:'2026-11-24',title:'ブラウザ版公開と撃破報酬の拡充',changes:[
+      'ブラウザ版を公開し、オンラインのランダムマッチと招待ルームを利用できるようにしました。',
+      '撃破報酬を5枚に増やし、SR・URの確定報酬を追加しました。'
+    ]}
+  ];
   function el(tag,text,cls){
     const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;
   }
@@ -8736,7 +8775,7 @@ SOFTWARE.
       if(!online.state.session&&engine.state.screen==='result')engine.dispatch({type:'home'});
       else if(!deckUpdated)render();
       if(to==='home'||to==='title')root.querySelector('.bf-menu-heading,.bf-title-start')?.focus();
-      if(to==='tutorial'){
+      if(to==='tutorial'||to==='updates'){
         const heading=root.querySelector('.bf-heading h2');
         if(heading){heading.tabIndex=-1;heading.focus();}
       }
@@ -8839,7 +8878,8 @@ SOFTWARE.
        ['battle','バトル','相手デッキと難易度を選ぶ'],['online','オンライン対戦','ランダム対戦・友だちを招待'],
        ['deck','デッキ編集','編成とリーダースキン'],['book','カード図鑑','全'+cardCount+'種・カード生成'],
        ['missions','ミッション',missionInfo.complete?'全'+missionInfo.total+'件クリア':
-         '第'+missionInfo.stage+'段階　達成 '+profile().missions.length+' / '+missionInfo.total],['settings','遊び方と設定','操作と対戦ルール']].forEach(([to,title,sub])=>{
+         '第'+missionInfo.stage+'段階　達成 '+profile().missions.length+' / '+missionInfo.total],['settings','遊び方と設定','操作と対戦ルール'],
+       ['updates','更新履歴','最新 '+releaseHistory[0].date]].forEach(([to,title,sub])=>{
         const n=btn('',()=>{if(to==='story')selectChapter(Math.min(4,profile().cleared.length));go(to);},'bf-menu-item');
         n.dataset.page=to;
         n.toggleAttribute('data-recommended',to==='tutorial'&&learning);
@@ -8847,6 +8887,23 @@ SOFTWARE.
         if(art&&K.boundaryArt[art])n.style.setProperty('--bf-nav-art','url("'+K.boundaryArt[art]+'")');
         n.append(el('strong',title),el('small',sub));nav.append(n);
       });main.append(nav);
+    }
+    function updates(main){
+      header(main,'更新履歴');
+      const list=el('div',undefined,'bf-release-history');
+      for(const [index,release] of releaseHistory.entries()){
+        const entry=el('details',undefined,'bf-release-entry');
+        entry.open=index===0;
+        const summary=el('summary');
+        const date=el('time',release.date);
+        date.dateTime=release.date;
+        summary.append(date,el('strong',release.title));
+        const changes=el('ul');
+        for(const change of release.changes)changes.append(el('li',change));
+        entry.append(summary,changes);
+        list.append(entry);
+      }
+      main.append(list);
     }
     function tutorialProgress(course){
       const x=profile();
@@ -9935,6 +9992,7 @@ SOFTWARE.
       }
       else if(page==='book')library(main);
       else if(page==='missions')missions(main);
+      else if(page==='updates')updates(main);
       else{
         header(main,'遊び方と設定');
         audioSettings(main);
