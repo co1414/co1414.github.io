@@ -1100,54 +1100,98 @@
   background:linear-gradient(-100deg,#2f172712,#9a4d623d);
   --wing-entry:34%;
 }
-.bf-battle-opening strong {
-  position:relative;
-  display:block;
-  width:100%;
-  padding:.18em 0 .26em;
+.bf-opening-lineup {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  width:min(94%,840px);
+  align-items:center;
+  gap:clamp(4px,2cqw,22px);
+  padding:clamp(7px,1.25cqw,14px) clamp(4px,1.5cqw,15px);
   border-block:1px solid #e9b872;
-  border-image:linear-gradient(90deg,transparent,#c99d65 16%,#ffe7ae 37% 63%,#c99d65 84%,transparent) 1;
-  background:linear-gradient(90deg,transparent,#162338f7 21%,#242137f5 48%,#162338f7 79%,transparent);
+  border-image:linear-gradient(90deg,transparent,#8adee7 14%,#ffe5ab 50%,#ffa69c 86%,transparent) 1;
+  background:linear-gradient(90deg,#16263629,#142539ef 22%,#1a2034f5 50%,#322336ef 78%,#35233329);
+  box-shadow:0 12px 26px #04091090;
+}
+.bf-opening-title {
   color:#fff1cd;
   text-align:center;
-  text-indent:.18em;
   text-shadow:0 2px 0 #44273c,0 0 .36em #f5ad6175;
-  font:900 clamp(31px,7.2cqw,79px)/1.35 "Yu Mincho",Meiryo,serif;
-  letter-spacing:.18em;
-  animation:bf-opening-title var(--opening-duration) cubic-bezier(.2,.65,.3,1) both;
+  font:900 clamp(21px,5.8cqw,65px)/1.3 "Yu Mincho",Meiryo,serif;
+  letter-spacing:.08em;
+  white-space:nowrap;
 }
-.bf-battle-opening strong::before,.bf-battle-opening strong::after {
-  content:"";
-  position:absolute;
-  left:50%;
-  top:-1px;
-  width:clamp(4px,.9cqw,10px);
+.bf-opening-leader {
+  --team:var(--arena-player);
+  --wing-entry:-24%;
+  display:grid;
+  justify-items:center;
+  gap:4px;
+  min-width:0;
+  animation:bf-opening-wing var(--opening-duration) ease-out both;
+}
+.bf-opening-leader[data-side="1"] {--team:var(--arena-cpu);--wing-entry:24%}
+.bf .bf-opening-leader img {
+  width:min(100%,clamp(36px,10.6cqw,112px),calc(var(--battle-lane-height,100px) * .94));
   aspect-ratio:1;
-  translate:-50% -50%;
-  rotate:45deg;
-  border:1px solid #fff0bf;
-  background:#b98a57;
+  object-fit:cover;
+  border:1px solid var(--team);
+  border-radius:6px;
+  box-shadow:0 3px 12px #040911,0 0 12px color-mix(in srgb,var(--team) 36%,transparent);
 }
-.bf-battle-opening strong::after {top:100%}
-.bf-battle-opening[data-hidden],.bf-battle-opening[data-hidden] strong,
+.bf-opening-leader span {
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:#f7f3ed;
+  font-size:clamp(9px,1.75cqw,16px);
+  font-weight:750;
+  text-shadow:0 1px 4px #02050a;
+}
+.bf-battle-opening[data-hidden],.bf-battle-opening[data-hidden] .bf-opening-leader,
 .bf-battle-opening[data-hidden]::before,.bf-battle-opening[data-hidden]::after {animation-play-state:paused}
-.bf-arena[data-reduced] :is(.bf-battle-opening,.bf-battle-opening strong),
+.bf-arena[data-reduced] :is(.bf-battle-opening,.bf-opening-leader,.bf-battle-finale),
 .bf-arena[data-reduced] .bf-battle-opening::before,.bf-arena[data-reduced] .bf-battle-opening::after {animation:none}
 @keyframes bf-opening-shade {
   0% {opacity:.42}
   16%,77% {opacity:1}
   100% {opacity:0}
 }
-@keyframes bf-opening-title {
-  0% {opacity:0;transform:scaleX(1.24) scaleY(.49)}
-  17% {opacity:1;transform:scale(1.045)}
-  29%,77% {opacity:1;transform:scale(1)}
-  100% {opacity:0;transform:translateY(-.12em)}
-}
 @keyframes bf-opening-wing {
   0% {opacity:0;translate:var(--wing-entry)}
   26%,74% {opacity:1;translate:0}
   100% {opacity:0;translate:0}
+}
+
+.bf-battle-finale {
+  --finale-ink:#d5e8ff;
+  position:absolute;
+  z-index:7;
+  inset:0;
+  display:grid;
+  place-items:center;
+  pointer-events:none;
+  background:radial-gradient(ellipse at center,#0b1028b0,transparent 78%);
+  animation:bf-finale-arrive .32s ease-out .35s both;
+}
+.bf-battle-finale[hidden] {display:none}
+.bf-battle-finale[data-outcome="win"] {--finale-ink:#ffe0a6}
+.bf-battle-finale[data-outcome="lose"] {--finale-ink:#ffbbae}
+.bf-battle-finale strong {
+  min-width:min(85%,320px);
+  padding:.14em .5em .22em;
+  border-block:1px solid var(--finale-ink);
+  border-image:linear-gradient(90deg,transparent,var(--finale-ink) 32% 68%,transparent) 1;
+  color:var(--finale-ink);
+  background:linear-gradient(90deg,transparent,#100f24f0 23% 77%,transparent);
+  text-shadow:0 2px 1px #080810,0 0 .43em color-mix(in srgb,var(--finale-ink) 42%,transparent);
+  text-align:center;
+  font:900 clamp(28px,6.7cqw,68px)/1.2 "Yu Mincho",Meiryo,serif;
+  letter-spacing:.13em;
+}
+@keyframes bf-finale-arrive {
+  from {opacity:0;translate:0 5px}
+  to {opacity:1;translate:0 0}
 }
 
 .bf-dialogue {
@@ -1691,6 +1735,65 @@
   border:1px solid var(--result-rim);
   border-radius:6px;
   box-shadow:0 5px 12px #030712a0;
+}
+.bf-result-score {
+  --score-edge:#92abcd;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:clamp(6px,1.3cqw,15px);
+  margin-block:12px;
+  padding:clamp(7px,1.6cqw,17px);
+  border:1px solid color-mix(in srgb,var(--score-edge) 70%,#2b3650);
+  border-radius:8px;
+  background:
+    linear-gradient(180deg,#111a2ee0,#111b2eea),
+    var(--bf-result-arena,linear-gradient(135deg,#27344d,#141e31)) center 57% / cover,
+    #111b2e;
+}
+.bf-result-score[data-outcome="win"] {--score-edge:#f4cf88}
+.bf-result-score[data-outcome="lose"] {--score-edge:#eea497}
+.bf .bf-result-score h3 {
+  grid-column:1/-1;
+  color:#fff4dd;
+  text-align:center;
+  font-size:clamp(13px,2cqw,18px);
+}
+.bf-result-leader {
+  --team:#9aeade;
+  display:grid;
+  grid-template-columns:clamp(42px,8.1cqw,89px) minmax(0,1fr);
+  align-items:center;
+  gap:clamp(5px,1.2cqw,13px);
+  min-width:0;
+  padding:clamp(5px,1.2cqw,13px);
+  border:1px solid color-mix(in srgb,var(--team) 35%,#293952);
+  border-radius:6px;
+  background:#0d1729d9;
+}
+.bf-result-leader[data-side="1"] {
+  --team:#ffb6aa;
+  grid-template-columns:minmax(0,1fr) clamp(42px,8.1cqw,89px);
+  text-align:right;
+}
+.bf-result-leader[data-side="1"] img {grid-column:2;grid-row:1}
+.bf-result-leader[data-side="1"] .bf-result-leader-copy {grid-column:1;grid-row:1}
+.bf-result-leader[data-winner] {border-block-end:2px solid #f3cc89}
+.bf .bf-result-leader img {
+  width:100%;
+  aspect-ratio:1;
+  object-fit:cover;
+  border:1px solid var(--team);
+  border-radius:5px;
+  background:#1a263d;
+}
+.bf-result-leader-copy {display:grid;gap:3px;min-width:0}
+.bf-result-leader-copy :is(small,strong) {overflow-wrap:anywhere}
+.bf-result-leader-copy strong {color:#f6f3ed;font-size:clamp(11px,2cqw,18px);line-height:1.28}
+.bf-result-leader-copy b {color:var(--team);font:850 clamp(16px,3.5cqw,33px)/1.16 Consolas,monospace}
+@container (max-width:420px) {
+  .bf-result-score .bf-result-leader {grid-template-columns:minmax(0,1fr);text-align:center}
+  .bf .bf-result-score .bf-result-leader img {width:clamp(35px,13cqw,54px);justify-self:center;grid-area:auto}
+  .bf-result-score .bf-result-leader .bf-result-leader-copy {grid-area:auto}
 }
 .bf-inner[data-page="result"] .bf-drops {gap:clamp(5px,1.25cqw,13px);margin-block:16px}
 @media (min-width:680px) {
@@ -7163,14 +7266,41 @@ SOFTWARE.
       danger:'モウ……オトヲ、トメテクレ……。', win:'グゥ……マダ、キコエル。', lose:'オトガ……ヤンダ……。', draw:'グルル……シズカニ。'
     }
   };
+  const resultTitle = winner => winner === 0 ? '勝利' : winner === 1 ? '敗北' : '引き分け';
+  const resultTone = winner => winner === 0 ? 'win' : winner === 1 ? 'lose' : 'draw';
+
   function createBattlePresentation(leaders, {intro, reduced, dialogueEnabled = true}) {
     const opening = document.createElement('div');
     opening.className = 'bf-battle-opening';
     opening.hidden = !intro;
-    const title = document.createElement('strong');
-    title.textContent = '戦闘開始';
-    opening.append(title);
-    opening.setAttribute('role', 'status');
+    if (intro) {
+      const lineup = document.createElement('div');
+      lineup.className = 'bf-opening-lineup';
+      const portraits = leaders.map((leader, side) => {
+        const panel = document.createElement('div');
+        panel.className = 'bf-opening-leader';
+        panel.dataset.side = side;
+        const image = document.createElement('img');
+        image.src = K.boundaryArt[leader.id];
+        image.alt = '';
+        const name = document.createElement('span');
+        name.textContent = leader.label;
+        panel.append(image, name);
+        return panel;
+      });
+      const title = document.createElement('strong');
+      title.className = 'bf-opening-title';
+      title.textContent = '戦闘開始';
+      lineup.append(portraits[0], title, portraits[1]);
+      opening.append(lineup);
+      opening.setAttribute('role', 'status');
+    }
+    const finale = document.createElement('div');
+    finale.className = 'bf-battle-finale';
+    finale.hidden = true;
+    finale.setAttribute('role', 'status');
+    const verdict = document.createElement('strong');
+    finale.append(verdict);
     const dialogue = document.createElement('div');
     dialogue.className = 'bf-dialogue';
     dialogue.hidden = !dialogueEnabled;
@@ -7204,7 +7334,7 @@ SOFTWARE.
     if (intro && dialogueEnabled) show(0, ['start', 'start']);
 
     return {
-      opening, dialogue,
+      opening, dialogue, finale,
       get introducing() { return remaining > 0; },
       advanceIntro(elapsed) {
         remaining = Math.max(0, remaining - elapsed);
@@ -7218,7 +7348,12 @@ SOFTWARE.
         if (battle.result) {
           if (!finished) {
             finished = true;
-            const winner = battle.result.winner;
+            const {winner, reason} = battle.result;
+            if (reason === 'リーダー撃破') {
+              finale.dataset.outcome = resultTone(winner);
+              verdict.textContent = resultTitle(winner);
+              finale.hidden = false;
+            }
             show(battle.tick, winner === -1 ? ['draw', 'draw'] : winner === 0 ? ['win', 'lose'] : ['lose', 'win']);
           }
           return;
@@ -7242,6 +7377,8 @@ SOFTWARE.
   }
 
   B.createBattlePresentation = createBattlePresentation;
+  B.resultTitle = resultTitle;
+  B.resultTone = resultTone;
 })(globalThis.Kotonoha);
 
 (function (K) {
@@ -7336,7 +7473,7 @@ SOFTWARE.
     panel.append(zones, resourceHelp, effects.spells);
     details.append(make('summary', '', '戦況詳細'), panel);
     battleInfo.append(details, recentCast);
-    field.append(presentation.opening);
+    field.append(presentation.opening, presentation.finale);
     element.append(hud, presentation.dialogue, field, battleInfo);
 
     function clearClip(piece) {
@@ -7505,7 +7642,7 @@ SOFTWARE.
           }
         }
       }
-      drawArrows(battle, reduced, updateAttackWatch(battle));
+      drawArrows(battle, updateAttackWatch(battle));
       effects.update(battle, reduced);
       updateRecentCast(battle);
       presentation.update(battle);
@@ -7555,7 +7692,7 @@ SOFTWARE.
       return watched;
     }
 
-    function drawArrows(battle, reduced, watched) {
+    function drawArrows(battle, watched) {
       const w = overlay.clientWidth, h = overlay.clientHeight;
       if (!w || !h) return;
       const scale = Math.min(window.devicePixelRatio || 1, 2);
@@ -7579,15 +7716,16 @@ SOFTWARE.
           const target = B.targetSlot(battle.sides[opponent], slot);
           const to = slots[opponent][target]?.button;
           const x = from.offsetLeft + from.offsetWidth * (side ? .34 : .66);
-          const y = from.offsetTop + from.offsetHeight * .61 + (side ? 7 : -4) + (slot >= 2 ? 4 : 0);
+          const track = slot >= 2 ? 5 : 0;
+          const y = from.offsetTop + from.offsetHeight * .59 + (side ? 7 + track : -5 - track);
           const end = to ? to.offsetLeft + to.offsetWidth * (side ? .7 : .3) : w * (side ? .075 : .925);
           const remaining = unit.due - battle.tick;
           const progress = Math.max(0,Math.min(1,1 - remaining / (project.cards[unit.id].seconds * 20)));
           if (!watched && !progress) continue;
           const tip = x + (end - x) * progress;
-          const urgent = !reduced && remaining <= 20;
+          const urgent = remaining <= 20;
           const color = watched ? '#ffdf86' : side ? '#ffa79d' : '#86e9df';
-          const arrow = watched ? 7 : urgent ? 5 : 4;
+          const arrow = watched ? 7 : urgent ? 7 : 5;
           if (watched) {
             context.beginPath();
             context.moveTo(x,y);
@@ -7611,14 +7749,37 @@ SOFTWARE.
           context.moveTo(x, y);
           context.lineTo(tip, y);
           context.setLineDash([]);
-          context.strokeStyle = '#0a1221c9';
-          context.lineWidth = watched ? 7 : urgent ? 5 : 3.5;
+          context.strokeStyle = '#090f1bf0';
+          context.lineWidth = watched ? 7 : urgent ? 6 : 4.5;
           context.stroke();
-          context.setLineDash(side && !watched ? [4, 3] : []);
+          context.setLineDash(side && !watched ? [5, 3] : []);
           context.strokeStyle = color;
-          context.lineWidth = watched ? 3 : urgent ? 2.3 : 1.5;
+          context.lineWidth = watched || urgent ? 3 : 2;
           context.stroke();
           context.setLineDash([]);
+          if (!watched) {
+            context.beginPath();
+            context.arc(x,y,2.5,0,2*Math.PI);
+            context.fillStyle = color;
+            context.fill();
+          }
+          if (urgent && !watched) {
+            context.beginPath();
+            if (to) context.arc(end,y,5.5,0,2*Math.PI);
+            else {
+              context.moveTo(end,y-6);
+              context.lineTo(end+6,y);
+              context.lineTo(end,y+6);
+              context.lineTo(end-6,y);
+              context.closePath();
+            }
+            context.strokeStyle = '#090f1bf0';
+            context.lineWidth = 4;
+            context.stroke();
+            context.strokeStyle = color;
+            context.lineWidth = 1.5;
+            context.stroke();
+          }
           context.beginPath();
           context.moveTo(tip + direction * arrow, y);
           context.lineTo(tip - direction * arrow, y - arrow * .8);
@@ -8684,7 +8845,9 @@ SOFTWARE.
   const difficulties=['入門','標準','上級'];
   const lessonSlots=['上ラインの前列','下ラインの前列','上ラインの後列','下ラインの後列'];
   const releaseHistory=[
-    {date:'2026-11-29',title:'ゲーム内に更新履歴を追加',changes:[
+    {date:'2026-11-29',title:'戦闘演出の刷新と更新履歴の追加',changes:[
+      '両リーダーが向き合う開幕と、リーダー撃破時の決着演出を追加しました。',
+      '攻撃矢印の出どころと着弾先を見分けやすくし、リザルトに両リーダーの残りHPを表示しました。',
       'ゲームメニューの「更新履歴」から、公開済みの変更を日付順に確認できます。'
     ]},
     {date:'2026-11-28',title:'汎用ユニットのタイプを整理',changes:[
@@ -9586,18 +9749,23 @@ SOFTWARE.
       panel.querySelector('button:not(:disabled)')?.setAttribute('data-guide-pointer','');
       return panel;
     }
+    function battleLeaders(conf,stage){
+      const faction=p.factions[conf.faction], cpu=p.factions[conf.enemy];
+      const self=faction.skins.find(entry=>entry.id===(conf.skin??profile().skins[conf.faction]))??faction.skins[0];
+      const enemySkin=stage?.boss?'BOSS':(conf.enemySkin??cpu.skins[0].id);
+      const name=conf.mode==='basics'?'練習相手':conf.mode==='story'?stage.enemy:cpu.skins.find(skin=>skin.id===enemySkin)?.name??cpu.name;
+      return [
+        {...self,label:conf.playerName??self.name,faction:faction.name,dialogue:self.id},
+        {id:enemySkin,name,label:conf.enemyName??name,faction:cpu.name,dialogue:conf.mode==='story'&&conf.stage<4?'story'+conf.stage:enemySkin}
+      ];
+    }
     function battle(main,b){
-      const x=profile(), mine=b.sides[0], other=b.sides[1], conf=b.config, cpu=p.factions[conf.enemy], stage=B.storyEncounter(p,conf.stage,conf.encounter);
+      const [mine,other]=b.sides, conf=b.config, stage=B.storyEncounter(p,conf.stage,conf.encounter);
       const battleData=B.battleProject(b,p), cards=battleData.cards;
       const guide=B.tutorialStep(b,battleData), lesson=B.getLesson(conf,Boolean(b.autoModes)), basics=conf.mode==='basics';
       main.toggleAttribute('data-lesson',Boolean(lesson));
       const remote=conf.mode==='online';
-      const selfSkin=p.factions[conf.faction].skins.find(entry=>entry.id===(conf.skin??x.skins[conf.faction]));
-      const cpuSkin=conf.mode==='story'&&conf.stage===4&&stage.boss?'BOSS':(conf.enemySkin??cpu.skins[0].id);
-      const leaders=[{...selfSkin,dialogue:selfSkin.id},{
-        id:cpuSkin,name:basics?'練習相手':conf.mode==='story'?stage.enemy:cpu.skins.find(skin=>skin.id===cpuSkin)?.name??cpu.name,
-        dialogue:conf.mode==='story'&&conf.stage<4?'story'+conf.stage:cpuSkin
-      }];
+      const leaders=battleLeaders(conf,stage);
       if(arena?.battle!==b){
         arena?.dispose();
         const intro=!lesson&&b.tick===0&&!b.paused&&!b.result;
@@ -9626,7 +9794,8 @@ SOFTWARE.
       main.append(bar);
       if(remote&&b.result){
         const room=online.state, rematch=room.rematch;
-        const result=onlinePanel(b.result.winner===0?'勝利':b.result.winner===1?'敗北':'引き分け',b.result.reason);
+        const result=onlinePanel(B.resultTitle(b.result.winner));
+        result.append(resultScore(leaders,b.sides.map(side=>side.hp),b.result,conf.faction));
         const actions=row();
         if(rematch){
           if(rematch.requested)result.append(onlineStatus('再戦を申し込みました。相手の返事を待っています。'));
@@ -9651,12 +9820,12 @@ SOFTWARE.
       const overview=[];
       navTargets=[];
       for(const side of [0,1]){
-        const s=b.sides[side], {id:skin,name:portraitName}=leaders[side];
+        const s=b.sides[side], {id:skin,name:portraitName,label}=leaders[side];
         const leader=el('div',undefined,'bf-leader '+(side?'cpu':'player'));leader.dataset.side=side;
         const health=el('progress',undefined,'bf-health');
         health.max=25;health.value=s.hp;health.setAttribute('aria-label','リーダーHP');
         const status=el('div',undefined,'bf-leader-status');
-        status.append(el('span',remote?(side?conf.enemyName:conf.playerName)??portraitName:portraitName),el('strong','HP '+s.hp),health);
+        status.append(el('span',label),el('strong','HP '+s.hp),health);
         const summary=el('p',undefined,'bf-zone-counts');
         summary.append(el('strong',side?'相手':'自分'),document.createTextNode(
           ' コスト '+s.cost+' ／ 山札 '+s.deck.length+' ／ 手札 '+s.hand.length+' ／ 墓地 '+s.grave.length));
@@ -9853,6 +10022,29 @@ SOFTWARE.
       }
       details.append(list,cardDetail);main.append(details);
     }
+    function resultScore(leaders,hp,{winner,reason},faction){
+      const panel=el('section',undefined,'bf-result-score');
+      panel.setAttribute('aria-label','リーダーの残りHP');
+      panel.dataset.outcome=B.resultTone(winner);
+      const background=K.boundaryArt['arena-'+faction];
+      if(background)panel.style.setProperty('--bf-result-arena','url("'+background+'")');
+      const contenders=leaders.map((leader,side)=>{
+        const box=el('div',undefined,'bf-result-leader');
+        box.dataset.side=side;
+        box.toggleAttribute('data-winner',side===winner);
+        const copy=el('div',undefined,'bf-result-leader-copy');
+        const health=el('progress',undefined,'bf-health');
+        health.max=25;health.value=hp[side];
+        const who=side?'相手':'自分';
+        health.setAttribute('aria-label',who+'のリーダーHP');
+        copy.append(el('small',who+' · '+leader.faction),el('strong',leader.label),
+          el('b','HP '+hp[side]),health);
+        box.append(drawArt(leader.id,''),copy);
+        return box;
+      });
+      panel.append(el('h3',reason),...contenders);
+      return panel;
+    }
     function results(main,r){
       const conf=r.config, win=r.winner===0, self=p.factions[conf.faction], story=conf.mode==='story', stage=B.storyEncounter(p,conf.stage,conf.encounter);
       if(conf.mode==='basics'){
@@ -9891,10 +10083,9 @@ SOFTWARE.
           btn('もう一度練習',()=>{back();playStart('tutorial',conf.faction,conf.course);})));
         return;
       }
-      header(main,win?'勝利':r.winner===1?'敗北':'引き分け',false);
-      const skin=profile().skins[conf.faction];const brief=el('div',undefined,'bf-brief');
-      brief.append(drawArt(skin,self.name),el('h3',r.reason),el('p','リーダーHP　自分 '+r.hp[0]+'　／　相手 '+r.hp[1]));
-      if(story&&win)brief.append(el('p',stage.outro+(conf.stage===4&&conf.encounter!==0?'　'+self.ending:'')));main.append(brief);
+      header(main,B.resultTitle(r.winner),false);
+      main.append(resultScore(battleLeaders(conf,stage),r.hp,r,conf.faction));
+      if(story&&win)main.append(el('p',stage.outro+(conf.stage===4&&conf.encounter!==0?'　'+self.ending:''),'bf-brief'));
       if(r.drops.length)main.append(rewardCards(r.drops));
       appendBattleLog(main,r.log);
       if(conf.practice){
@@ -9962,7 +10153,7 @@ SOFTWARE.
       const main=el('div',undefined,'bf-inner'+(showBattle||(!showOnline&&s.screen==='result')||page==='title'?'':' bf-menu-screen'));
       main.dataset.page=showOpening?'opening':showBattle?'arena':showOnline?'online':s.screen==='result'?'result':page;
       if(s.screen==='result'&&!showBattle&&!showOnline&&x.last&&!['basics','tutorial'].includes(x.last.config.mode)){
-        main.dataset.outcome=x.last.winner===0?'win':x.last.winner===1?'lose':'draw';
+        main.dataset.outcome=B.resultTone(x.last.winner);
       }
       let openingButton;
       if(showOpening)openingButton=openingHand(main,b);
