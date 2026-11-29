@@ -492,6 +492,17 @@
   font-weight:700;
   line-height:1.35;
 }
+.bf .bf-turn-action .bf-row {margin:0 0 3px}
+.bf-turn-action strong {min-width:0;color:#fff5d8;overflow-wrap:anywhere}
+.bf-turn-action small {color:#c4e8ef;white-space:nowrap}
+.bf-card-reference {
+  margin-top:6px;
+  padding:5px 8px;
+  border:1px solid #4b6278;
+  border-radius:5px;
+  background:#132033;
+}
+.bf-card-reference summary {cursor:pointer;color:#dce8f5;font-size:.82rem}
 .bf-cost-meter {display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .bf-cost-meter.bf-tutorial-cost {padding-inline-end:20px}
 
@@ -1492,9 +1503,13 @@
 .bf-tutorial-intro p {margin:7px 0 11px}
 .bf-tutorial-intro .bf-row {margin:0}
 .bf .bf-mainmenu {
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:9px;
+  grid-template-columns:minmax(0,3fr) minmax(0,2fr);
+  gap:16px 20px;
 }
+.bf-menu-group {min-width:0}
+.bf-menu-group:first-child {grid-column:1/-1}
+.bf .bf-menu-group h3 {margin-bottom:7px;color:#e4d8c4;font-size:.86rem}
+.bf-menu-links {display:grid;grid-template-columns:repeat(var(--menu-columns),minmax(0,1fr));gap:8px}
 .bf .bf-mainmenu .bf-menu-item {
   position:relative;
   display:flex;
@@ -1839,6 +1854,9 @@
   padding:clamp(9px,2.4vw,28px);
 }
 .standalone:has(#game > .bf) main > :is(h1,p:first-of-type) {display:none}
+.standalone-tools {margin-top:8px;color:#ccd9ec}
+.standalone-tools summary {cursor:pointer;padding:7px 2px;font-size:.83rem}
+.standalone-tools .standalone-toolbar {margin-top:4px}
 .standalone:has(#game > .bf) .standalone-toolbar button {background:#1a293c;border-color:#5d6d83;color:#e1e9f9}
 .standalone:has(#game > .bf) .standalone-toolbar button:hover {background:#273b51;border-color:#8ee6d9}
 .standalone:has(#game > .bf) .standalone-log {background:#152235;color:#c5d5e9;border:1px solid #475b76}
@@ -2069,7 +2087,15 @@
 .bf-deck-presets h3 {margin-top:0}
 .bf-opening-cards {gap:8px;margin:16px 0}
 .bf-opening-mark {background:#153b46;color:#c9fff3;font-size:11px;padding:4px 6px;text-align:center}
+.bf-inner[data-page="opening"] > .bf-select {max-width:440px}
+.bf-inner[data-page="opening"] > .bf-select select {min-height:40px}
 .bf-opening-details :is(strong,span) {display:block;margin:3px 0}
+.bf .bf-deck-readiness {margin:6px 0;color:#ffe4ae}
+.bf-cpu-details {clear:both;padding-block:4px}
+.bf-cpu-details summary,.bf-online-identity summary {cursor:pointer;padding:5px 0;font-weight:700;color:#e5edf7}
+.bf .bf-cpu-details p {margin:7px 0}
+.bf-online-identity summary {overflow-wrap:anywhere}
+.bf-online-identity form {margin-top:10px}
 .bf-story-operations {display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .bf-story-goal,.bf-card-tally {border-inline-start:2px solid var(--teal);padding:5px 9px;color:#b9f4ed}
 .bf-story-goal strong {font-variant-numeric:tabular-nums}
@@ -2089,7 +2115,8 @@
 .bf-editor-card-detail img {width:100%;border-radius:5px}
 .bf-editor-card-detail .bf-row {margin:10px 0 0}
 @container (max-width:790px) {
-  .bf .bf-mainmenu {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bf .bf-mainmenu {grid-template-columns:minmax(0,1fr)}
+  .bf-menu-links {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @container (max-width:590px) {
   .bf-title-art {aspect-ratio:auto}
@@ -2113,7 +2140,7 @@
   .bf-editor[data-pane="collection"] .bf-editor-deck {display:none}
 }
 @container (max-width:475px) {
-  .bf .bf-mainmenu {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}
+  .bf .bf-mainmenu {gap:12px}
   .bf .bf-mainmenu .bf-menu-item {min-height:61px;padding:7px 8px}
   .bf .bf-mainmenu .bf-menu-item:is([data-page="story"],[data-page="battle"]) {min-height:70px;padding-inline-end:19px}
   .bf .bf-mainmenu .bf-menu-item:is([data-page="story"],[data-page="battle"])::after {right:9px}
@@ -2227,7 +2254,7 @@
   .bf .bf-online-join .bf-row {align-items:stretch}
   .bf .bf-online-join .bf-row > .bf-select {flex-basis:100%}
 }
-</style></head><body class="standalone"><main><h1>境界戦線</h1><p>四つの世界が重なる戦線で、上下のラインにカードを配置するリアルタイム対戦。</p><div id="game"></div><div class="standalone-toolbar"><button id="save">セーブ</button><button id="load">ロード</button><button id="restart">新しく開始</button><button id="download">セーブを保存</button><button id="upload">セーブを読む</button></div><input id="savefile" type="file" accept=".json" hidden><div id="status" class="standalone-status" role="status"></div><div id="log" class="standalone-log" aria-live="polite"></div></main><script>(function boot() {
+</style></head><body class="standalone"><main><h1>境界戦線</h1><p>四つの世界が重なる戦線で、上下のラインにカードを配置するリアルタイム対戦。</p><div id="game"></div><details class="standalone-tools"><summary>セーブデータ管理</summary><div class="standalone-toolbar"><button id="save">セーブ</button><button id="load">ロード</button><button id="restart">新しく開始</button><button id="download">セーブを保存</button><button id="upload">セーブを読む</button></div><input id="savefile" type="file" accept=".json" hidden><div id="status" class="standalone-status" role="status"></div><div id="log" class="standalone-log" aria-live="polite"></div></details></main><script>(function boot() {
 /*
 MIT License
 
@@ -8846,6 +8873,7 @@ SOFTWARE.
   const lessonSlots=['上ラインの前列','下ラインの前列','上ラインの後列','下ラインの後列'];
   const releaseHistory=[
     {date:'2026-11-29',title:'戦闘演出の刷新と更新履歴の追加',changes:[
+      'メニューを用途別に整理し、対戦開始・招待参加と、手札確認への導線を見直しました。',
       '両リーダーが向き合う開幕と、リーダー撃破時の決着演出を追加しました。',
       '攻撃矢印の出どころと着弾先を見分けやすくし、リザルトに両リーダーの残りHPを表示しました。',
       'ゲームメニューの「更新履歴」から、公開済みの変更を日付順に確認できます。'
@@ -8929,6 +8957,7 @@ SOFTWARE.
       return engine.dispatch({type:'match-deck',mode,faction,index});
     }
     function go(to,restore=true){
+      const from=page;
       if(to==='tutorial')dismissTutorialIntro();
       const fromDeck=page==='deck';
       if(to==='deck'&&!fromDeck)deckReturn=['story','battle','online'].includes(page)?page:'home';
@@ -8937,14 +8966,16 @@ SOFTWARE.
       const deckUpdated=isMatchSetup(to)&&(fromDeck?rememberMatchDeck(to):restore&&restoreMatchDeck(to));
       if(!online.state.session&&engine.state.screen==='result')engine.dispatch({type:'home'});
       else if(!deckUpdated)render();
-      if(to==='home'||to==='title')root.querySelector('.bf-menu-heading,.bf-title-start')?.focus();
-      if(to==='tutorial'||to==='updates'){
-        const heading=root.querySelector('.bf-heading h2');
-        if(heading){heading.tabIndex=-1;heading.focus();}
+      const heading=to==='home'?(root.querySelector('.bf-menu-item[data-page="'+from+'"]')??root.querySelector('.bf-menu-heading')):
+        root.querySelector('.bf-title-start,.bf-heading h2,.bf-editor-title h2');
+      if(heading){
+        if(heading.tagName==='H2')heading.tabIndex=-1;
+        heading.focus();
       }
     }
     function dropdown(label,items,value,change){
       const wrap=el('label',undefined,'bf-select'), select=el('select');wrap.append(el('small',label),select);
+      select.dataset.menuFocus=label;
       for(const [id,name] of items){const o=el('option',name);o.value=id;select.append(o);}
       select.value=String(value);select.onchange=()=>{audio.effect('select');change(select.value);};return wrap;
     }
@@ -9019,7 +9050,6 @@ SOFTWARE.
       title.className='bf-menu-heading';title.tabIndex=-1;
       bar.append(title,el('span','素材 '+profile().material,'bf-material'),btn('タイトルへ',()=>go('title')));
       main.append(bar);
-      if(publishedPlay)main.append(publishedPageLink());
       if(!tutorialIntroSeen&&profile().serial===0){
         const intro=el('section',undefined,'bf-tutorial-intro');
         intro.append(el('h3','はじめての方へ'),
@@ -9033,23 +9063,39 @@ SOFTWARE.
         main.append(intro);
       }
       const nav=el('nav',undefined,'bf-mainmenu');
-      nav.setAttribute('aria-label','ゲームモード');
+      nav.setAttribute('aria-label','ゲームメニュー');
       const missionInfo=B.missionStatus(p,profile());
       const learning=p.cardRoleRevision?(profile().basicLessonsCleared?.length??0)<Object.keys(B.basicLessons).length:!profile().basicsCleared;
-      [['tutorial','チュートリアル',learning?'はじめての方はこちら':'基本操作・陣営別の練習'],
-       ['story','ストーリー','世界融合事件　'+profile().cleared.length+' / 5'],
-       ['battle','バトル','相手デッキと難易度を選ぶ'],['online','オンライン対戦','ランダム対戦・友だちを招待'],
-       ['deck','デッキ編集','編成とリーダースキン'],['book','カード図鑑','全'+cardCount+'種・カード生成'],
-       ['missions','ミッション',missionInfo.complete?'全'+missionInfo.total+'件クリア':
-         '第'+missionInfo.stage+'段階　達成 '+profile().missions.length+' / '+missionInfo.total],['settings','遊び方と設定','操作と対戦ルール'],
-       ['updates','更新履歴','最新 '+releaseHistory[0].date]].forEach(([to,title,sub])=>{
-        const n=btn('',()=>{if(to==='story')selectChapter(Math.min(4,profile().cleared.length));go(to);},'bf-menu-item');
-        n.dataset.page=to;
-        n.toggleAttribute('data-recommended',to==='tutorial'&&learning);
-        const art={story:'arena-F',battle:'arena-S'}[to];
-        if(art&&K.boundaryArt[art])n.style.setProperty('--bf-nav-art','url("'+K.boundaryArt[art]+'")');
-        n.append(el('strong',title),el('small',sub));nav.append(n);
-      });main.append(nav);
+      const groups=[
+        ['遊ぶ',[
+          ['tutorial','チュートリアル',learning?'はじめての方はこちら':'基本操作・陣営別の練習'],
+          ['story','ストーリー','世界融合事件　'+profile().cleared.length+' / 5'],
+          ['battle','バトル','CPUと対戦'],['online','オンライン対戦','ランダム対戦・友だちを招待']
+        ]],
+        ['カードと進捗',[
+          ['deck','デッキ編集','編成とリーダースキン'],['book','カード図鑑','全'+cardCount+'種・カード生成'],
+          ['missions','ミッション',missionInfo.complete?'全'+missionInfo.total+'件クリア':
+            '第'+missionInfo.stage+'段階　達成 '+profile().missions.length+' / '+missionInfo.total]
+        ]],
+        ['設定とお知らせ',[
+          ['settings','遊び方と設定','操作・サウンド'],['updates','更新履歴','最新 '+releaseHistory[0].date]
+        ]]
+      ];
+      for(const [label,items] of groups){
+        const section=el('section',undefined,'bf-menu-group'), links=el('div',undefined,'bf-menu-links');
+        links.style.setProperty('--menu-columns',items.length);
+        for(const [to,name,sub] of items){
+          const n=btn('',()=>{if(to==='story')selectChapter(Math.min(4,profile().cleared.length));go(to);},'bf-menu-item');
+          n.dataset.page=to;
+          n.toggleAttribute('data-recommended',to==='tutorial'&&learning);
+          const art={story:'arena-F',battle:'arena-S'}[to];
+          if(art&&K.boundaryArt[art])n.style.setProperty('--bf-nav-art','url("'+K.boundaryArt[art]+'")');
+          n.append(el('strong',name),el('small',sub));links.append(n);
+        }
+        section.append(el('h3',label),links);nav.append(section);
+      }
+      main.append(nav);
+      if(publishedPlay)main.append(publishedPageLink());
     }
     function updates(main){
       header(main,'更新履歴');
@@ -9173,10 +9219,18 @@ SOFTWARE.
       encounter=cleared?.includes(B.storyId(index,0))&&!cleared.includes(B.storyId(index,1))?1:0;
     }
     function goalLabel(s){return s.goal?.kind==='survive'?`${s.goal.ticks/20}秒間リーダーを守る`:s.goal?`${s.goal.ticks/20}秒以内に勝利`:'通常の勝利条件';}
+    function deckReadiness(){
+      const {decks,owned}=profile(), ids=decks[faction];
+      if(B.validDeck(p,faction,ids,owned))return '';
+      if(ids.length!==30)return '現在 '+ids.length+' / 30 枚。対戦には30枚必要です。';
+      const missing=B.deckShortages(p,ids,owned).reduce((total,card)=>total+card.missing,0);
+      return missing?'未所持のカードが '+missing+' 枚あります。':'このデッキの編成を確認してください。';
+    }
     function setup(main,story){
       header(main,story?'ストーリー':'バトル');
       const f=p.factions[faction], controls=matchDeckControls(story?'story':'battle');
       const info=el('div',undefined,'bf-brief');
+      let winCondition;
       if(story){
         const chapters=el('div',undefined,'bf-chapters');
         p.story.forEach((s,i)=>{
@@ -9186,6 +9240,7 @@ SOFTWARE.
         main.append(chapters);
         const routes=p.storyRoutes?.[chapter];
         const s=B.storyEncounter(p,chapter,routes?encounter:undefined);
+        winCondition=goalLabel(s);
         if(routes){
           const operations=el('div',undefined,'bf-story-operations');
           for(const [index,mission] of routes.entries()){
@@ -9203,7 +9258,7 @@ SOFTWARE.
         }
         info.append(drawArt(chapter===4&&s.boss?'BOSS':p.factions[s.faction].skins[0].id,s.enemy),el('h3',s.title),el('small',s.enemy+'　'+difficulties[s.difficulty]+(s.boss?'　ボス':'')),el('p',s.intro));
         if(routes){
-          info.append(el('p','勝利条件　'+goalLabel(s)),el('p','相手デッキ　'+B.deckName(p,s.faction,s.variant)));
+          info.append(el('p','相手デッキ　'+B.deckName(p,s.faction,s.variant)));
           if(s.cost||s.hp)info.append(el('small','開始時　自分／相手 HP '+(s.hp??[25,25]).join(' / ')+'　コスト '+(s.cost??[3,3]).join(' / ')));
           if(s.units?.length)info.append(el('p','初期配置　'+s.units.map(([side,slot,id])=>(side?'相手':'自分')+' '+['上前列','下前列','上後列','下後列'][slot]+' '+p.cards[id].name).join(' ／ ')));
         }else info.append(el('p',f.intro));
@@ -9222,22 +9277,29 @@ SOFTWARE.
           T:'ヒーローとヴィランを並べ、場に残した同タイプの味方でそれぞれの結束を発動する。'
         }:{F:'魔物の破壊から手札の冒険者を強化する。',S:'小型機で時間を稼ぎ、大型機で戦線を押し返す。',O:'怪光で場を広げ、墓地から登場時能力を再利用する。',T:variant?'場にヴィランを残し、結束で敵の攻撃力を下げる。':'ヒーローを並べて結束し、鍛錬から一斉に展開する。'};
         info.append(drawArt(p.factions[enemy].skins[0].id,p.factions[enemy].name),el('h3',B.deckName(p,enemy,variant,options)),
-          el('p',challenge?.tactics??tactics[enemy]),
-          el('small','代表カード　'+(challenge?.signature??[...new Set(recipe)].slice(0,3)).map(id=>p.cards[id].name).join('・')));
+          el('p',challenge?.tactics??tactics[enemy]));
+        const details=el('details',undefined,'bf-cpu-details');
+        details.open=Boolean(root.querySelector('.bf-cpu-details[open]'));
+        details.append(el('summary','相手の詳細と勝利報酬'),
+          el('p','代表カード　'+(challenge?.signature??[...new Set(recipe)].slice(0,3)).map(id=>p.cards[id].name).join('・')));
         const rewardSet=setNames[B.setForVariant(variant)];
-        if(rewardSet)info.append(el('p','通常バトルの勝利報酬のうち1枠は'+rewardSet+'のカード。'));
+        if(rewardSet)details.append(el('p','通常バトルの勝利報酬のうち1枠は'+rewardSet+'のカード。'));
         const config={mode:'battle',difficulty:level};
         const {hp,cost,interval}=B.cpuProfile(p,config);
         const {N,R,SR,UR}=B.rewardRates(p,config);
-        info.append(el('small','CPU開始時 HP '+hp+' ／ コスト '+cost+' ／ 判断間隔 '+interval/20+'秒'));
+        details.append(el('p','CPU開始時 HP '+hp+' ／ コスト '+cost+' ／ 判断間隔 '+interval/20+'秒'));
         if(p.battleRewardRevision){
-          info.append(el('p','通常バトルの勝利報酬 '+B.battleRewardSize+'枚。SRかURが出ない勝利が続くと、'+B.guaranteedRewardInterval+'勝目の'+B.battleRewardSize+'枚目で確定します。SRかURが出るとカウントは0に戻ります。'),
+          details.append(el('p','通常バトルの勝利報酬 '+B.battleRewardSize+'枚。SRかURが出ない勝利が続くと、'+B.guaranteedRewardInterval+'勝目の'+B.battleRewardSize+'枚目で確定します。SRかURが出るとカウントは0に戻ります。'),
             el('strong',nextGuaranteedReward(),'bf-notice'));
         }
-        info.append(el('p','通常枠 1枚あたり　N '+N+'% ／ R '+R+'% ／ SR '+SR+'% ／ UR '+UR+'%'));
+        details.append(el('p','通常枠 1枚あたり　N '+N+'% ／ R '+R+'% ／ SR '+SR+'% ／ UR '+UR+'%'));
+        info.append(details);
       }
-      main.append(controls,info);const ready=B.validDeck(p,faction,profile().decks[faction],profile().owned);
+      main.append(controls);
+      if(story)main.append(el('p','勝利条件　'+winCondition,'bf-story-goal'));
+      const reason=deckReadiness(), ready=!reason;
       const startBattle=()=>ready?playStart(story?'story':'battle'):go('deck');
+      if(reason)main.append(el('p',reason,'bf-deck-readiness'));
       if(story&&chapter===0){
         const newPlayer=!profile().basicsCleared&&!profile().cleared.includes(0);
         const practice=btn(newPlayer?'基本操作から始める':'基本操作を復習',()=>{
@@ -9246,15 +9308,16 @@ SOFTWARE.
         const match=btn(ready?(newPlayer?'対戦から始める':'対戦開始'):'デッキを30枚に編集',startBattle,newPlayer?'':'primary');
         main.append(newPlayer?row(practice,match):row(match,practice));
       }else{
-        main.append(btn(ready?'対戦開始':'デッキを編集',startBattle,'primary'));
-        if(!story&&p.applauseRevision){
-          const {weekly:id,weeklyWeek}=B.weeklyChallenge();
-          const weekly=B.weeklyRules[id], panel=onlinePanel('週替わり　'+weekly.name,weekly.text);
-          const claimed=weeklyWeek<=(profile().lastWeeklyClear??-1);
-          panel.append(el('p',claimed?'今週の初回報酬は獲得済みです。':'今週の初回クリアで素材 ＋'+B.weeklyClearReward,'bf-notice'),
-            btn('週替わり戦を始める',()=>playStart('battle',faction,undefined,B.weeklyChallenge()),'',!ready));
-          main.append(panel);
-        }
+        main.append(row(btn(ready?'対戦開始':'デッキを編集',startBattle,'primary')));
+      }
+      main.append(info);
+      if(!story&&p.applauseRevision){
+        const {weekly:id,weeklyWeek}=B.weeklyChallenge();
+        const weekly=B.weeklyRules[id], panel=onlinePanel('週替わり　'+weekly.name,weekly.text);
+        const claimed=weeklyWeek<=(profile().lastWeeklyClear??-1);
+        panel.append(el('p',claimed?'今週の初回報酬は獲得済みです。':'今週の初回クリアで素材 ＋'+B.weeklyClearReward,'bf-notice'),
+          btn('週替わり戦を始める',()=>playStart('battle',faction,undefined,B.weeklyChallenge()),'',!ready));
+        main.append(panel);
       }
     }
     function tile(c,onClick,count){
@@ -9280,6 +9343,13 @@ SOFTWARE.
       const status=el('p',text,'bf-online-status');
       status.setAttribute('role','status');
       return status;
+    }
+    function onlineError(){
+      const network=el('p',online.state.error,'bf-notice');
+      network.dataset.onlineError='';
+      network.setAttribute('role','status');
+      network.hidden=!online.state.error;
+      return network;
     }
     function onlinePanel(title,description){
       const panel=el('section',undefined,'bf-online-panel');
@@ -9347,7 +9417,7 @@ SOFTWARE.
     function onlineMenu(main){
       const room=online.state;
       header(main,'オンライン対戦',!room.session&&!room.busy);
-      if(room.session){onlineRoom(main,room);return;}
+      if(room.session){main.append(onlineError());onlineRoom(main,room);return;}
       if(!online.supported){
         main.append(el('p','オンライン対戦には対戦サーバーを使用します。サーバーのURLからゲームを開いてください。'));
         const shared=p.id==='boundary-front';
@@ -9355,8 +9425,11 @@ SOFTWARE.
         link.href=shared?'https://co1414.github.io/play/?mode=online':'http://127.0.0.1:4180/';main.append(link);
         return;
       }
-      const ready=B.validDeck(p,faction,profile().decks[faction],profile().owned);
-      const identity=onlinePanel('プレイヤー情報');
+      const reason=deckReadiness(), ready=!reason;
+      const identity=el('details',undefined,'bf-online-panel bf-online-identity');
+      identity.open=Boolean(root.querySelector('.bf-online-identity[open]'));
+      const identityTitle=el('summary','表示名・オンライン戦績　'+online.name);
+      identity.append(identityTitle);
       const nameLabel=el('label',undefined,'bf-select'), name=el('input');
       name.type='text';name.value=online.name;name.maxLength=40;
       nameLabel.append(el('small','対戦中のユーザーネーム'),name);
@@ -9364,13 +9437,16 @@ SOFTWARE.
       const saveName=el('button','名前を保存');saveName.type='submit';
       nameForm.onsubmit=event=>{
         event.preventDefault();
-        if(online.setName(name.value)){name.value=online.name;nameStatus.textContent='ユーザーネームを保存しました。';}
+        if(online.setName(name.value)){
+          name.value=online.name;
+          identityTitle.textContent='表示名・オンライン戦績　'+online.name;
+          nameStatus.textContent='ユーザーネームを保存しました。';
+        }
         else nameStatus.textContent='表示名は1〜20文字で入力してください。';
       };
       nameForm.append(row(nameLabel,saveName),nameStatus);
       const record=el('p',recordText());record.dataset.onlineRecord='';
       identity.append(nameForm,record,row(btn('戦績を更新',()=>refreshRecord()),btn('対人戦の集計',()=>showAnalytics())));
-      main.append(identity);
       if(onlineRecord===undefined)refreshRecord();
       const roster=()=>{
         rememberMatchDeck('online');
@@ -9379,8 +9455,9 @@ SOFTWARE.
       const create=code=>online.enter(code,roster());
       const config=onlinePanel('対戦に使うデッキ');
       config.append(matchDeckControls('online'));
-      if(!ready)config.append(el('p','30枚のデッキを選ぶと対戦できます。'),btn('デッキを30枚に編集',()=>go('deck')));
+      if(!ready)config.append(el('p',reason,'bf-deck-readiness'),btn('デッキを編集',()=>go('deck')));
       main.append(config);
+      main.append(onlineError());
       if(room.busy){
         const states={join:'招待ルームに参加しています。',create:'招待ルームを作っています。',match:'マッチングを始めています。'};
         main.append(onlineStatus(states[room.pending]??'対戦サーバーに接続しています。'));
@@ -9418,6 +9495,7 @@ SOFTWARE.
         invite.append(btn('ルームを作る',()=>create(''),'',!ready||room.busy),form);
         modes.append(match,invite);main.append(modes);
       }
+      main.append(identity);
       if(publishedPlay)main.append(publishedPageLink());
     }
     function recordText(){
@@ -9671,11 +9749,27 @@ SOFTWARE.
       const grid=el('div',undefined,'bf-hand bf-opening-cards');
       const details=el('p',undefined,'bf-opening-details');
       details.setAttribute('aria-live','polite');
+      details.hidden=true;
       const remote=b.config.mode==='online';
       const confirm=btn('この手札で開始',()=>dispatch({type:'opening-hand',uids:[...chosen]}),'primary',
         Boolean(lessonRedraw)||remote&&(online.state.busy||online.state.disconnected));
-      const count=el('small','選択 0 / 5 枚');
+      const count=el('small','選択 0 / '+b.sides[0].hand.length+' 枚');
       count.setAttribute('role','status');
+      function inspectOpening(uid){
+        const card=uid===''?null:b.sides[0].hand.find(unit=>unit.uid===+uid);
+        details.hidden=!card;
+        if(!card){details.replaceChildren();return;}
+        const c=cards[card.id];
+        details.replaceChildren(el('strong',c.name),el('span',c.text));
+        if(c.evoke)details.append(el('span','軽量発動（'+c.evoke.cost+'）　'+c.evoke.text));
+        if(c.enhance)details.append(el('span','強化発動（'+c.enhance.cost+'）　'+c.enhance.text));
+        for(const value of B.cardTallies(c,b.sides[0]))details.append(el('span',value,'bf-card-tally'));
+      }
+      const look=lessonRedraw?null:dropdown('引き直さずにカード効果を見る',[
+        ['', 'カードを選択'],
+        ...b.sides[0].hand.map((u,i)=>[u.uid,(i+1)+'枚目　'+cards[u.id].name])
+      ],'',inspectOpening);
+      const lookSelect=look?.querySelector('select');
       for(const [index,u] of b.sides[0].hand.entries()){
         const c=cards[u.id], marker=el('span','引き直す','bf-opening-mark');
         marker.hidden=true;
@@ -9691,10 +9785,8 @@ SOFTWARE.
             confirm.toggleAttribute('data-guide-pointer',chosen.size>0);
             button.toggleAttribute('data-guide-pointer',!chosen.size);
           }
-          details.replaceChildren(el('strong',c.name),el('span',c.text));
-          if(c.evoke)details.append(el('span','軽量発動（'+c.evoke.cost+'）　'+c.evoke.text));
-          if(c.enhance)details.append(el('span','強化発動（'+c.enhance.cost+'）　'+c.enhance.text));
-          for(const value of B.cardTallies(c,b.sides[0]))details.append(el('span',value,'bf-card-tally'));
+          if(lookSelect)lookSelect.value=String(u.uid);
+          inspectOpening(u.uid);
         },'');
         button.setAttribute('aria-label',(index+1)+'枚目　'+c.name+'　コスト '+c.cost);
         button.setAttribute('aria-pressed','false');
@@ -9709,7 +9801,9 @@ SOFTWARE.
       if(remote)heading.append(el('small',(b.config.playerName??'自分')+' 対 '+(b.config.enemyName??'相手')));
       main.append(heading,el('p',lessonRedraw?
         '実戦では0〜5枚を自由に選べます。この練習では右端の「'+cards[lessonRedraw].name+'」を1枚引き直しましょう。':
-        '引き直すカードを選んでください。0〜5枚を選べます。'),grid,row(confirm,count),details);
+        '引き直したいカードを押して選びます。選ばずに開始することもできます。'),grid,row(confirm,count));
+      if(look)main.append(look);
+      main.append(details);
       if(lessonRedraw)main.append(btn('講座を中断',()=>dispatch({type:'surrender'})));
       if(remote){
         confirm.dataset.onlineConfirm='';
@@ -9823,7 +9917,7 @@ SOFTWARE.
         const s=b.sides[side], {id:skin,name:portraitName,label}=leaders[side];
         const leader=el('div',undefined,'bf-leader '+(side?'cpu':'player'));leader.dataset.side=side;
         const health=el('progress',undefined,'bf-health');
-        health.max=25;health.value=s.hp;health.setAttribute('aria-label','リーダーHP');
+        health.max=25;health.value=s.hp;health.setAttribute('aria-label',side?'相手のリーダーHP':'自分のリーダーHP');
         const status=el('div',undefined,'bf-leader-status');
         status.append(el('span',label),el('strong','HP '+s.hp),health);
         const summary=el('p',undefined,'bf-zone-counts');
@@ -9904,12 +9998,15 @@ SOFTWARE.
       }
       const controls=el('div',undefined,'bf-battle-controls');
       const notes=inspectedUnit?cards[inspectedUnit.id]:d;
+      const cardReference=inspectedUnit?'board-'+inspected.side+'-'+inspectedUnit.uid:hand?'hand-'+hand.uid:null;
       const tallies=B.cardTallies(notes,inspectedUnit?b.sides[inspected.side]:mine,inspectedUnit,inspectedUnit?undefined:currentMode);
       const handEl=el('div',undefined,'bf-hand');
       mine.hand.forEach((u,index)=>{
         const c=cards[u.id],n=tile(c,()=>selectCard(u.uid),String(index+1));
         const mode=!b.autoModes&&guide&&guide.card===u.id?guide.mode:B.actionMode(battleData,u,mine.cost);
         const price=B.actionCost(battleData,u,mode);
+        n.title=c.name;
+        n.querySelector('img').alt='';
         n.querySelector('.bf-price').textContent=price;
         n.dataset.battleInput='card-'+u.uid;n.dataset.handUid=u.uid;
         n.dataset.dragReady=String(!locked);
@@ -9934,22 +10031,40 @@ SOFTWARE.
         if(guide.review&&inspectedUnit)panel.append(info);
         controls.append(panel);
       }else if(!lesson&&!locked){
-        let next='手札をドラッグして、盤面で放す';
+        let next='手札を選ぶか、盤面へドラッグ';
         if(hand){
           if(spend>mine.cost)next='コストがあと'+(spend-mine.cost)+'必要';
-          else if(immediate)next='盤面で放すか、発動ボタンを押す';
-          else if(navTargets.length)next=moveFrom!==null?'光っている移動先を選ぶ':B.isUnitAction(d,currentMode)?'光っている空き枠で放す':'光っている対象の上で放す';
+          else if(immediate)next='発動ボタンを押すか、盤面で放す';
+          else if(navTargets.length)next=moveFrom!==null?'光っている移動先を選ぶ':B.isUnitAction(d,currentMode)?'光っている空き枠に置く':'光っている対象を選ぶ';
           else if(B.isUnitAction(d,currentMode))next='空き枠がありません';
           else next=currentMode?'発動できる対象がいません':'対象がいません。空撃ちで手札を補充できます。';
         }else if(!mine.hand.length)next='次の攻撃を待つ';
         else if(!handEl.querySelector('.bf-tile:not(.expensive)'))next='コストがたまるまで待つ';
-        controls.append(el('p',next,'bf-turn-action'));
+        const prompt=el('div',undefined,'bf-turn-action');
+        const summaryCard=d??notes;
+        if(summaryCard){
+          const stats=hand?'コスト '+spend:'実効攻撃 '+B.frontPower(inspectedUnit,inspected.i)+' · HP '+inspectedUnit.hp+'/'+inspectedUnit.max;
+          prompt.append(row(el('strong',summaryCard.name),el('small',stats)));
+        }
+        prompt.append(el('span',next));
+        controls.append(prompt);
       }
       arena.setAttackWatch(guide?.watch,attackCaption);
       controls.append(actions,handEl);
-      if(!info.parentNode)controls.append(info);
-      if(notes)for(const tip of B.cardNotes(notes))controls.append(el('p',tip,'bf-keyword-note'));
+      let reference=controls;
+      if(!lesson&&notes){
+        reference=el('details',undefined,'bf-card-reference');
+        reference.dataset.cardReference=cardReference;
+        reference.open=root.contains(arena.element)&&
+          root.querySelector('.bf-card-reference[open]')?.dataset.cardReference===cardReference;
+        const summary=el('summary',d&&notes!==d?notes.name+'の効果と現在値':'カードの効果と現在値');
+        summary.dataset.battleFocus=cardReference;
+        reference.append(summary);
+      }
+      if(!info.parentNode)reference.append(info);
+      if(notes)for(const tip of B.cardNotes(notes))reference.append(el('p',tip,'bf-keyword-note'));
       if(tallies.length)controls.append(el('p',tallies.join('　／　'),'bf-card-tally'));
+      if(reference!==controls)controls.append(reference);
       main.append(controls);
       if(b.paused&&!b.result&&!remote){
         const box=el('div',undefined,'bf-pause');box.append(h('一時停止'),el('p','自分の墓地　'+(mine.grave.map(id=>cards[id].name).join('・')||'空')),el('p','相手の墓地　'+(other.grave.map(id=>cards[id].name).join('・')||'空')),el('p',b.events.slice(-6).join(' ／ ')),btn('再開',()=>dispatch({type:'pause'}),'primary'),btn(guide?'講座を中断':'降参する',()=>dispatch({type:'surrender'})));main.append(box);
@@ -10139,6 +10254,11 @@ SOFTWARE.
       main.append(section);
     }
     function render(){
+      const active=document.activeElement, hadFocus=root.contains(active);
+      const priorPage=root.firstElementChild?.dataset.page;
+      const battleFocus=hadFocus&&(active.dataset.battleInput??active.dataset.battleFocus);
+      const menuFocus=hadFocus&&active.dataset.menuFocus;
+      const muteHadFocus=hadFocus&&active.classList.contains('bf-mute-toggle');
       root.toggleAttribute('data-reduced',reduced);
       const s=state(), b=s.battle, x=profile();
       syncAudio(s);
@@ -10193,14 +10313,9 @@ SOFTWARE.
           btn('戦闘モーション　'+(reduced?'オフ':'オン'),()=>{reduced=!reduced;try{localStorage.setItem(key+':motion',reduced?'off':'on');}catch{}render();}));
       }
       if(notice&&!showEditor)main.append(el('p',notice,'bf-notice'));
-      if(page==='online'){
-        const network=el('p',online.state.error,'bf-notice');network.dataset.onlineError='';network.setAttribute('role','status');
-        network.hidden=!online.state.error;main.append(network);
-      }
+      if(page==='online'&&!showOnline)main.append(onlineError());
       const soundControl=muteButton();
       main.querySelector('.bf-heading,.bf-title-art,.bf-editor-title')?.append(soundControl);
-      const hadFocus=root.contains(document.activeElement);
-      const muteHadFocus=hadFocus&&document.activeElement.classList.contains('bf-mute-toggle');
       if(showBattle){
         const marker=main.querySelector('.bf-field-anchor');
         if(root.contains(arena.element)){
@@ -10213,7 +10328,11 @@ SOFTWARE.
           root.replaceChildren(main);
         }
         if(muteHadFocus)soundControl.focus({preventScroll:true});
-        else if(previousScreen!=='battle'||hadFocus&&!root.contains(document.activeElement))root.focus({preventScroll:true});
+        else if(previousScreen!=='battle'||hadFocus&&!root.contains(document.activeElement)){
+          const replacement=battleFocus&&Array.from(root.querySelectorAll('[data-battle-input]:enabled,[data-battle-focus]')).find(node=>
+            (node.dataset.battleInput??node.dataset.battleFocus)===battleFocus);
+          (replacement||root).focus({preventScroll:true});
+        }
         animate(b);
         paintDrag();
       }else{
@@ -10221,6 +10340,11 @@ SOFTWARE.
         arena?.dispose();arena=null;
         root.replaceChildren(main);
         openingButton?.focus({preventScroll:true});
+        if(!openingButton&&priorPage===main.dataset.page){
+          const replacement=menuFocus&&Array.from(main.querySelectorAll('[data-menu-focus]')).find(node=>node.dataset.menuFocus===menuFocus);
+          if(muteHadFocus)soundControl.focus({preventScroll:true});
+          else if(replacement)replacement.focus({preventScroll:true});
+        }
       }
     }
     function sync(){
