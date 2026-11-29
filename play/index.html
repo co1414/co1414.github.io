@@ -9305,7 +9305,7 @@ SOFTWARE.
         const practice=btn(newPlayer?'基本操作から始める':'基本操作を復習',()=>{
           playStart('basics',faction,p.cardRoleRevision?'combat':undefined);
         },newPlayer?'primary':'');
-        const match=btn(ready?(newPlayer?'対戦から始める':'対戦開始'):'デッキを30枚に編集',startBattle,newPlayer?'':'primary');
+        const match=btn(ready?(newPlayer?'対戦から始める':'対戦開始'):'デッキを編集',startBattle,newPlayer?'':'primary');
         main.append(newPlayer?row(practice,match):row(match,practice));
       }else{
         main.append(row(btn(ready?'対戦開始':'デッキを編集',startBattle,'primary')));
