@@ -678,60 +678,141 @@
 .bf-cue-cell { position:relative;min-width:0 }
 .bf-cue-leader { position:absolute;top:0;bottom:0;width:28%;left:0 }
 .bf-cue-leader[data-side="1"] { left:auto;right:0 }
-.bf-impact {z-index:2}
-.bf-impact-flash {
+.bf-impact {
+  --impact-x:50%;
+  --impact-y:56%;
+  --impact-size:clamp(32px,9cqw,90px);
+  --impact-font:clamp(18px,4.6cqw,34px);
+  --impact-ink:#ffdbb5;
+  --impact-core:#fff3dc;
+  --impact-glow:#ffae73;
+  --impact-shadow:#851d21;
+  --impact-pop:1.10;
+}
+.bf-impact[data-impact="strong"] {
+  --impact-size:clamp(46px,13cqw,130px);
+  --impact-font:clamp(22px,5.6cqw,43px);
+  --impact-glow:#ff9a50;
+  --impact-pop:1.17;
+}
+.bf-impact[data-impact="heavy"] {
+  --impact-size:clamp(58px,17cqw,166px);
+  --impact-font:clamp(25px,6.8cqw,51px);
+  --impact-ink:#fff3c7;
+  --impact-glow:#ff7654;
+  --impact-pop:1.22;
+}
+.bf-impact[data-impact="critical"] {
+  --impact-size:clamp(70px,21cqw,210px);
+  --impact-font:clamp(29px,8cqw,60px);
+  --impact-ink:#fff9db;
+  --impact-glow:#ff5d59;
+  --impact-pop:1.28;
+}
+.bf-impact.bf-cue-leader {--impact-x:34%;--impact-y:48%}
+.bf-impact.bf-cue-leader[data-side="1"] {--impact-x:66%}
+.bf-impact[data-impact="block"] {
+  --impact-ink:#c8f6ff;
+  --impact-glow:#63dfff;
+  --impact-shadow:#183a56;
+}
+.bf-impact-flash,.bf-impact-ring,.bf-impact-spark {
   position:absolute;
-  left:50%;
-  top:56%;
-  width:clamp(30px,8.8cqw,87px);
-  aspect-ratio:1;
+  z-index:1;
+  left:var(--impact-x);
+  top:var(--impact-y);
   translate:-50% -50%;
-  background:radial-gradient(circle,#fff0cb 0%,#ffb37d 22%,#ee736b6b 48%,transparent 72%);
+}
+.bf-impact-flash {
+  width:var(--impact-size);
+  aspect-ratio:1;
+  background:radial-gradient(circle,var(--impact-core) 4%,var(--impact-glow) 32%,transparent 72%);
   clip-path:polygon(1% 65%,35% 42%,37% 10%,49% 36%,93% 6%,66% 42%,100% 55%,62% 57%,69% 90%,48% 66%,12% 98%,30% 67%);
   animation:bf-impact-flash var(--cue-duration) var(--cue-age) ease-out both;
 }
-.bf-block .bf-impact-flash {
+.bf-impact[data-impact="block"] .bf-impact-flash {
   clip-path:polygon(50% 2%,92% 24%,92% 69%,50% 98%,8% 69%,8% 24%,50% 2%,50% 12%,18% 30%,18% 64%,50% 85%,82% 64%,82% 30%,50% 12%);
   background:linear-gradient(#d2faff,#71c5f7);
 }
-.bf-leader-hit .bf-impact-flash {
-  left:28%;
-  top:50%;
-  width:clamp(42px,12cqw,110px);
-  clip-path:none;
-  background:radial-gradient(ellipse,#ffb0818a,#ed6c5737 39%,transparent 72%);
+.bf-impact-ring {
+  width:var(--impact-size);
+  aspect-ratio:1;
+  border:2px solid var(--impact-core);
+  border-radius:50%;
+  box-shadow:0 0 12px var(--impact-glow),inset 0 0 8px var(--impact-glow);
+  animation:bf-impact-ring var(--cue-duration) var(--cue-age) cubic-bezier(.16,.74,.39,1) both;
 }
-.bf-leader-hit[data-side="1"] .bf-impact-flash {left:72%}
+.bf-impact-ring + .bf-impact-ring {
+  width:calc(var(--impact-size) * 1.17);
+  border:1px solid var(--impact-glow);
+  animation-delay:calc(var(--cue-age) + 65ms);
+}
+.bf-impact-spark {
+  width:clamp(8px,2cqw,20px);
+  height:clamp(2px,.49cqw,5px);
+  background:linear-gradient(90deg,transparent,var(--impact-glow) 55%,var(--impact-core));
+  clip-path:polygon(0 50%,82% 0,100% 50%,82% 100%);
+  animation:bf-impact-spark var(--cue-duration) var(--cue-age) ease-out both;
+}
+.bf-impact-spark:nth-child(2n) {--spark-distance:.52}
+.bf-impact-spark:nth-child(2n+1) {--spark-distance:.7}
+.bf-impact-edge {
+  position:absolute;
+  inset:0;
+  z-index:3;
+  pointer-events:none;
+  border-radius:inherit;
+  background:radial-gradient(ellipse at 0% 50%,#ff673e60,transparent 52%);
+  box-shadow:inset 0 0 25px #ff8a5d91;
+  animation:bf-impact-edge var(--cue-duration) var(--cue-age) ease-out both;
+}
+.bf-impact-edge[data-side="1"] {background:radial-gradient(ellipse at 100% 50%,#ff673e60,transparent 52%)}
+@keyframes bf-impact-edge {
+  0%,100% {opacity:0}
+  18% {opacity:.8}
+}
+@keyframes bf-impact-ring {
+  0% {opacity:.1;scale:.25}
+  13% {opacity:.88}
+  63%,100% {opacity:0;scale:1.24}
+}
+@keyframes bf-impact-spark {
+  0% {transform:rotate(var(--ray)) translateX(calc(var(--impact-size) * .13)) scale(.65);opacity:.3}
+  12% {opacity:1}
+  58%,100% {transform:rotate(var(--ray)) translateX(calc(var(--impact-size) * var(--spark-distance))) scale(.3);opacity:0}
+}
 @keyframes bf-impact-flash {
-  0% {opacity:0;scale:.42}
-  10% {opacity:.82;scale:.92}
-  45%,100% {opacity:0;scale:1.23}
+  0% {opacity:.35;scale:.47}
+  10% {opacity:.92;scale:1}
+  47%,100% {opacity:0;scale:1.29}
 }
 .bf-impact-value {
   position:absolute;
-  left:50%;
-  top:24%;
+  z-index:2;
+  left:var(--impact-x);
+  top:20%;
   translate:-50% 0;
-  color:#ffccaa;
-  font:900 clamp(18px,4.4cqw,34px)/1 Consolas,monospace;
+  color:var(--impact-ink);
+  font:900 var(--impact-font)/1 Consolas,monospace;
   letter-spacing:-.04em;
   white-space:nowrap;
   paint-order:stroke fill;
-  -webkit-text-stroke:3px #3f1a2b;
-  text-shadow:0 2px 0 #080812,0 0 9px #ff784e91;
-  animation:bf-impact-rise var(--cue-duration) cubic-bezier(.17,.71,.25,1) var(--cue-age) both;
+  -webkit-text-stroke:3px #321a29;
+  text-shadow:0 2px 0 #080812,0 0 8px var(--impact-shadow);
+  animation:bf-impact-number var(--cue-duration) cubic-bezier(.17,.71,.25,1) var(--cue-age) both;
 }
-.bf-cue-leader .bf-impact-value {left:34%;top:38%;color:#ffe5be}
-.bf-cue-leader[data-side="1"] .bf-impact-value {left:66%}
-.bf-block .bf-impact-value {
-  color:#c8f6ff;
-  -webkit-text-stroke-color:#183a56;
-  text-shadow:0 2px 0 #102231,0 0 8px #63dfff8c;
-}
-.bf-block .bf-impact-value small {
+.bf-cue-leader .bf-impact-value {top:35%}
+.bf-impact[data-impact="block"] .bf-impact-value small {
   color:#dffaff;
   margin-left:2px;
   font:700 clamp(8px,1.4cqw,11px) "Yu Gothic UI",sans-serif;
+}
+@keyframes bf-impact-number {
+  0% {transform:translateY(6px) scale(.69);opacity:.7}
+  14% {transform:translateY(-4px) scale(var(--impact-pop));opacity:1}
+  54% {transform:translateY(-9px) scale(1);opacity:1}
+  78% {opacity:.94}
+  100% {transform:translateY(-18px) scale(.96);opacity:0}
 }
 @keyframes bf-impact-rise {
   0% {transform:translateY(4px) scale(.72);opacity:.6}
@@ -891,9 +972,10 @@
 .bf-spell-history li+li {border-top:1px solid #465371}
 .bf-spell-history li span {color:#d2dfef}
 .bf-arena[data-paused] .bf-cue-cell *,
+.bf-arena[data-paused] .bf-impact-edge,
 .bf-arena[data-paused] .bf-spell-cast {animation-play-state:paused}
 .bf-arena[data-reduced] :is(.bf-impact-value,.bf-spell-cast) {animation:none}
-.bf-arena[data-reduced] .bf-impact-flash {display:none}
+.bf-arena[data-reduced] :is(.bf-impact-flash,.bf-impact-ring,.bf-impact-spark,.bf-impact-edge) {display:none}
 @container (max-width:420px) {
   .bf-spell summary {padding:4px 5px;gap:4px}
   .bf-spell-caption small {font-size:9px}
@@ -7026,7 +7108,15 @@ SOFTWARE.
     SR:{ticks:14, sparks:8},
     UR:{ticks:18, sparks:12}
   };
-  const damageTicks = 20;
+  const impactTiers = [
+    {name:'block', min:0, ticks:16, sparks:0, rings:0},
+    {name:'light', min:1, ticks:17, sparks:0, rings:0},
+    {name:'strong', min:3, ticks:20, sparks:4, rings:0},
+    {name:'heavy', min:6, ticks:23, sparks:6, rings:1},
+    {name:'critical', min:9, ticks:26, sparks:10, rings:2}
+  ];
+  const criticalImpact = impactTiers.at(-1);
+  const impactEdgeTicks = 9;
   const effectTicks = 16;
   const castTicks = 20;
   const labels = {
@@ -7113,30 +7203,50 @@ SOFTWARE.
       fieldOverlay.append(node);
     }
 
-    function add(battle, event, duration) {
+    function addImpact(battle, event, tier, reduced) {
+      const node = el('div', 'bf-cue-cell bf-impact');
+      node.dataset.impact = tier.name;
+      animateAge(node,battle,event,tier.ticks);
+      const amount = el('b', 'bf-impact-value', event.amount === 0 ? '0' : '−'+event.amount);
+      if (event.amount === 0) amount.append(el('small', '', 'バリア'));
+      if (!reduced) {
+        node.append(el('i','bf-impact-flash'));
+        for (let i = 0; i < tier.rings; i++) node.append(el('i','bf-impact-ring'));
+        for (let i = 0; i < tier.sparks; i++) {
+          const spark = el('i','bf-impact-spark');
+          spark.style.setProperty('--ray', (i*(360/tier.sparks)+event.tick*17)%360+'deg');
+          node.append(spark);
+        }
+      }
+      node.append(amount);
+      position(node,event);
+      return node;
+    }
+
+    function addImpactEdge(battle, event) {
+      const node = el('div', 'bf-impact-edge');
+      node.dataset.side = event.side;
+      node.setAttribute('aria-hidden','true');
+      animateAge(node,battle,event,impactEdgeTicks);
+      field.append(node);
+      return node;
+    }
+
+    function addSummon(battle, event, duration) {
       const node = el('div', 'bf-cue-cell');
       animateAge(node,battle,event,duration);
-      if (event.kind === 'damage') {
-        node.classList.add('bf-impact');
-        node.classList.toggle('bf-block', event.amount === 0);
-        node.classList.toggle('bf-leader-hit', event.slot === undefined);
-        const amount = el('b', 'bf-impact-value', event.amount === 0 ? '0' : '−'+event.amount);
-        if (event.amount === 0) amount.append(el('small', '', 'バリア'));
-        node.append(el('i','bf-impact-flash'),amount);
-      } else {
-        const rarity = project.cards[event.card].rarity;
-        node.classList.add('bf-summon');
-        node.dataset.rarity = rarity;
-        node.append(el('i', 'bf-summon-ring'));
-        if (rarity !== 'N') node.append(el('i', 'bf-summon-ring bf-summon-orbit'));
-        if (rarity === 'SR' || rarity === 'UR') node.append(el('i', 'bf-summon-beam'));
-        if (rarity === 'UR') node.append(el('i', 'bf-summon-crest'));
-        if(event.mode)node.append(el('b','bf-effect-value',B.modeLabels[event.mode]));
-        for (let i = 0; i < tiers[rarity].sparks; i++) {
-          const star = el('i', 'bf-summon-star');
-          star.style.setProperty('--ray', i*(360/tiers[rarity].sparks)+'deg');
-          node.append(star);
-        }
+      const rarity = project.cards[event.card].rarity;
+      node.classList.add('bf-summon');
+      node.dataset.rarity = rarity;
+      node.append(el('i', 'bf-summon-ring'));
+      if (rarity !== 'N') node.append(el('i', 'bf-summon-ring bf-summon-orbit'));
+      if (rarity === 'SR' || rarity === 'UR') node.append(el('i', 'bf-summon-beam'));
+      if (rarity === 'UR') node.append(el('i', 'bf-summon-crest'));
+      if(event.mode)node.append(el('b','bf-effect-value',B.modeLabels[event.mode]));
+      for (let i = 0; i < tiers[rarity].sparks; i++) {
+        const star = el('i', 'bf-summon-star');
+        star.style.setProperty('--ray', i*(360/tiers[rarity].sparks)+'deg');
+        node.append(star);
       }
       position(node,event);
       return node;
@@ -7182,17 +7292,33 @@ SOFTWARE.
       lastReduced = reduced;
       updateSpells(battle);
       const active = new Map();
+      const impacts = new Map();
       for (const event of battle.feedback.cues) {
+        if (event.kind === 'damage') {
+          if (battle.tick-event.tick >= criticalImpact.ticks) continue;
+          // Combine damage to the same recipient in a tick before selecting an impact tier.
+          const key = ['damage',event.tick,event.side,event.slot,event.uid].join('/');
+          const earlier = impacts.get(key);
+          if (earlier) earlier.amount += event.amount;
+          else impacts.set(key,{...event});
+          continue;
+        }
         if(event.kind==='summon'&&reduced)continue;
         const status=event.kind==='move'||event.zone==='hand';
-        const duration=event.kind==='damage'?damageTicks:status?effectTicks:tiers[project.cards[event.card].rarity].ticks;
+        const duration=status?effectTicks:tiers[project.cards[event.card].rarity].ticks;
         if (battle.tick-event.tick >= duration) continue;
-        // Resolve all attacks in a tick before displaying a combined value over each recipient.
-        const key = event.kind === 'damage' ? [event.kind,event.tick,event.side,event.slot,event.uid].join('/') : event.sequence;
-        const earlier = active.get(key);
-        if (earlier) earlier.event.amount += event.amount;
-        else active.set(key,{event:{...event},add:event=>status?addSpellEffect(battle,{...event,zone:event.zone??'board'}):add(battle,event,duration)});
+        active.set(event.sequence,{add:()=>status?addSpellEffect(battle,{...event,zone:event.zone??'board'}):addSummon(battle,event,duration)});
       }
+      let edge;
+      for (const [key,event] of impacts) {
+        const tier = impactTiers.findLast(candidate=>event.amount>=candidate.min);
+        const age = battle.tick-event.tick;
+        if (age >= tier.ticks) continue;
+        active.set(key,{signature:event.amount+'/'+reduced,add:()=>addImpact(battle,event,tier,reduced)});
+        if (!reduced && tier === criticalImpact && age < impactEdgeTicks && (!edge || event.tick > edge.tick ||
+          (event.tick === edge.tick && event.amount > edge.amount))) edge = event;
+      }
+      if (edge) active.set('impact-edge',{signature:edge.tick+'/'+edge.side,add:()=>addImpactEdge(battle,edge)});
       for(const [side,casts] of battle.feedback.spells.entries()){
         const latest=casts.at(-1);
         if(latest&&battle.tick-latest.tick<castTicks)active.set('cast/'+latest.sequence,{add:()=>addCast(battle,latest,side)});
@@ -7209,11 +7335,14 @@ SOFTWARE.
           }
         }
       }
-      for (const [key,node] of visible) {
-        if (!active.has(key)) { node.remove(); visible.delete(key); }
+      for (const [key,entry] of visible) {
+        if (!active.has(key) || active.get(key).signature !== entry.signature) {
+          entry.node.remove();
+          visible.delete(key);
+        }
       }
       for (const [key,entry] of active) {
-        if (!visible.has(key)) visible.set(key,entry.add(entry.event));
+        if (!visible.has(key)) visible.set(key,{node:entry.add(entry.event),signature:entry.signature});
       }
     }
     return {spells, update};
@@ -8876,6 +9005,7 @@ SOFTWARE.
       'メニューを用途別に整理し、対戦開始・招待参加と、手札確認への導線を見直しました。',
       '両リーダーが向き合う開幕と、リーダー撃破時の決着演出を追加しました。',
       '攻撃矢印の出どころと着弾先を見分けやすくし、リザルトに両リーダーの残りHPを表示しました。',
+      'ユニットとリーダーの被弾演出を、ダメージ量に応じた火花・衝撃波・ダメージ数字で見分けられるようにしました。',
       'ゲームメニューの「更新履歴」から、公開済みの変更を日付順に確認できます。'
     ]},
     {date:'2026-11-28',title:'汎用ユニットのタイプを整理',changes:[
