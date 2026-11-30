@@ -337,8 +337,9 @@
   font-size:clamp(9px,1.75cqw,13px);
   font-weight:800;
   line-height:1.15;
-  white-space:nowrap;
+  white-space:pre-line;
 }
+.bf-slot-placement[data-opens-lane] {border-color:#dcad7d;color:#ffe3ab}
 .bf .bf-sprite {
   position:absolute;
   z-index:2;
@@ -689,6 +690,7 @@
   outline:3px solid #f7dc92;
   outline-offset:-4px;
 }
+.bf .bf-slot[data-move-source] {outline:2px dashed #f7dc92;outline-offset:-4px}
 .bf-auto-mode {color:#bdeee8;font-size:12px;font-weight:700}
 .bf-hand-mode {
   position:absolute;
@@ -2014,6 +2016,33 @@
 .bf-reward-detail {background:#141f33;border:1px solid #52647e;border-radius:8px;padding:10px 14px;margin:0 0 14px}
 .bf-reward-detail h4 {color:var(--result-accent);margin:0 0 6px;font-size:1rem}
 .bf-reward-detail p {margin:7px 0 0}
+.bf-plan-review {
+  margin:9px 0;
+  padding:9px 12px;
+  border:1px solid #577f87;
+  border-inline-start:3px solid #81e4cc;
+  border-radius:7px;
+  background:linear-gradient(115deg,#183339,#141f33 72%);
+  color:#e7f2f7;
+}
+.bf .bf-plan-review h3 {margin:0 0 5px;font-size:1rem;color:#a8f1df}
+.bf .bf-plan-review p {margin:2px 0;font-size:.82rem}
+.bf-plan-review-route {display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 14px}
+.bf-plan-review-route strong {color:#f6f0db}
+.bf-plan-review-route span {font-size:.79rem;color:#bed0de}
+.bf-plan-review-damage {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;margin:8px 0}
+.bf-plan-review-damage > div {padding:5px 8px;border:1px solid #516981;border-radius:4px;background:#142936;min-width:0}
+.bf-plan-review-damage dt {font-size:.72rem;color:#c4d5df}
+.bf-plan-review-damage dd {margin:2px 0 0;font-size:.88rem;color:#ffe0cc}
+.bf-plan-review-damage > div:nth-child(2) dd {color:#b2f2e3}
+.bf-plan-review-damage i {
+  display:block;
+  height:3px;
+  margin:4px 0 1px;
+  border-radius:3px;
+  background:linear-gradient(90deg,currentColor var(--plan-damage),#4b6470 var(--plan-damage));
+}
+.bf .bf-plan-review-note {color:#bed0de}
 .bf-match-summary,.bf-deck-shortages {padding:8px 12px;margin:9px 0;border:1px solid #52647e;border-radius:7px;background:#141f33}
 .bf-match-summary summary,.bf-deck-shortages summary {cursor:pointer;font-weight:700}
 .bf-match-summary li,.bf-deck-shortages li {margin-block:6px;overflow-wrap:anywhere}
@@ -4760,7 +4789,7 @@ SOFTWARE.
     if(before)recordSummary(b,{side,card:u.id,mode:a.mode,blank:Boolean(a.blank)},before);
     finish(b); return true;
   }
-  function clash(b,p) {
+  function clash(b,p,onDirectHit) {
     const pairs=new Set(), damage=[0,0], drain=[0,0], q=[];
     let contacts=0;
     for(const side of [b.priority,1-b.priority]) for(const i of slots){
@@ -4779,6 +4808,7 @@ SOFTWARE.
         note(b,p.cards[u.id].name+' × '+p.cards[v.id].name+'　交戦');
       }else{
         const power=frontPower(u,i);
+        onDirectHit?.(side,u.uid,power);
         damage[1-side]+=power;b.hits[side]|=1<<(i%2);
         note(b,p.cards[u.id].name+' → '+(side?'自分':'相手')+'のリーダー　'+power+'ダメージ');
       }
@@ -5077,6 +5107,7 @@ SOFTWARE.
     intercept: {
       title:'戦術演習・直撃を防ぐ',
       description:'リーダーへの直撃予告を読み、同じラインを守りながら、空いたラインから反撃する。',
+      progressFlag:'interceptionCleared',
       opponent:'S', playerHp:4, hp:6, cost:4, hand:['G04','S06','G07'],
       enemies:[{id:'G02',slot:0,due:60}],
       steps:[
@@ -5095,6 +5126,26 @@ SOFTWARE.
           text:'上ラインで自分のリーダーを守り、下ラインで敵リーダーに3ダメージを与えた。実戦でも、まず直撃の迫るラインを確認し、コストが余ったら敵のいないラインを攻めよう。'}
       ],
       summary:'同じラインの前列か後列に味方を出すと直撃を遮れる。もう一方のラインに敵がいなければ、リーダーを狙って反撃できる。'
+    },
+    redeploy: {
+      title:'戦術演習・守るラインを選ぶ',
+      description:'移動スペルで守るラインを変え、二つの攻撃のうち危険な一撃を止める。',
+      progressFlag:'redeploymentCleared',
+      opponent:'T',playerHp:3,hp:6,cost:3,hand:['G10','G07'],
+      allies:[{id:'G02',slot:0,due:144}],
+      enemies:[{id:'G01',slot:0,due:56},{id:'T09',slot:1,due:64}],
+      steps:[
+        {leaderWarning:true,ready:b=>b.sides[1].board[1].due-b.tick<=20,label:'直撃の危険と自分のHPを読む',
+          text:'自分のリーダーはHP3。下ラインで5ダメージの直撃が迫っている。上ラインは味方の番人が守っているが、上を空けると先に1ダメージを受ける。'},
+        {leaderWarning:true,card:'G10',slot:0,dests:[1,2,3],label:'移動先を比べて守るラインを選ぶ',
+          text:'「避難誘導」を上前の番人へドラッグしよう。タップなら手札、番人の順に押す。光った空き枠を押すと移動が決まる。カードを空き枠へ運ぶと、放す前に移動の効果を確認できる。'},
+        {leaderWarning:true,ready:b=>b.sides[1].board[1]?.attackAt>0,label:'両ラインの着弾を見届ける',
+          text:'まず上ラインの1ダメージ、少し遅れて下ラインの5ダメージが届く。移動先によって、どちらを味方ユニットが受け止めるかが変わる。'},
+        {finish:true,label:'守るラインを選んだ結果を振り返る',
+          text:'上を空けたので1ダメージを受けたが、下からの5ダメージは番人が受け止めた。自分のリーダーはHP2。間に合わない時は、全てを守るより撃破につながる一撃を防ごう。'}
+      ],
+      summary:'上の1ダメージを受け、下の5ダメージを止めた。移動先が前列なら反撃が強く、後列なら番人のHPが多く残る。',
+      failure:'番人が上ラインに残ったため、下からの5ダメージでリーダーが倒された。次は番人を下前か下後に移そう。'
     }
   };
   const courses={advanced:advancedTutorials,practice:practiceTutorials};
@@ -5178,7 +5229,8 @@ SOFTWARE.
 
   function tutorialAllows(b, card, action) {
     const step = tutorialStep(b);
-    return !step || Boolean(step.card&&step.card===card&&(step.slots?step.slots.includes(action.target):step.slot===action.target)&&step.dest===action.dest&&
+    return !step || Boolean(step.card&&step.card===card&&(step.slots?step.slots.includes(action.target):step.slot===action.target)&&
+      (step.dests?step.dests.includes(action.dest):step.dest===action.dest)&&
       step.mode===action.mode&&Boolean(step.blank)===Boolean(action.blank));
   }
 
@@ -6556,6 +6608,18 @@ SOFTWARE.
   function profileOK(x,p){
     const nat=n=>Number.isSafeInteger(n)&&n>=0;
     const subset=(a,values)=>Array.isArray(a)&&a.length<=values.length&&a.every(v=>values.includes(v))&&new Set(a).size===a.length;
+    function validPlanReview(review){
+      if(!review||typeof review!=='object'||Array.isArray(review))return false;
+      if(review.status==='unused')return true;
+      if(!['opened','skipped','unresolved','played'].includes(review.status)||!nat(review.tick)||!nat(review.due)||
+        review.due<review.tick||review.due-review.tick>PLANNING_LEAD_TICKS||![1,2,3].includes(review.lanes)||!nat(review.damage)||
+        (review.directDamage!==undefined&&!nat(review.directDamage))||(review.otherDamage!==undefined&&!nat(review.otherDamage)))return false;
+      if(review.status==='played'||review.status==='unresolved'){
+        return typeof review.card==='string'&&Object.hasOwn(p.cards,review.card)&&
+          (review.mode===undefined||typeof review.mode==='string'&&Object.hasOwn(B.modeLabels,review.mode));
+      }
+      return true;
+    }
     function validMissions(){
       const stages=p.missionRevision?missionStages.length:1;
       const total=stages*tasksPerStage;
@@ -6585,8 +6649,12 @@ SOFTWARE.
       (x.basicLessonsCleared===undefined||subset(x.basicLessonsCleared,Object.keys(B.basicLessons)))&&
       (x.basicsCleared===undefined||typeof x.basicsCleared==='boolean')&&
       (x.interceptionCleared===undefined||typeof x.interceptionCleared==='boolean')&&
+      (x.redeploymentCleared===undefined||typeof x.redeploymentCleared==='boolean')&&
       (!x.last || (x.last.winner>=-1 && x.last.winner<=1 && Array.isArray(x.last.drops)&&x.last.drops.every(d=>p.cards[d.id])&&
         Array.isArray(x.last.hp)&&Array.isArray(x.last.bonuses)&&x.last.config&&factions.includes(x.last.config.faction)&&
+        (x.last.planReview===undefined||validPlanReview(x.last.planReview))&&
+        (x.last.practiceDeck===undefined||x.last.config.practice===true&&x.last.config.tacticalPause===true&&
+          validDeck(p,x.last.config.faction,x.last.practiceDeck,x.owned))&&
         (x.last.log===undefined||Array.isArray(x.last.log)&&x.last.log.length<=24&&x.last.log.every(entry=>
           entry&&nat(entry.tick)&&Array.isArray(entry.hp)&&entry.hp.length===2&&entry.hp.every(Number.isInteger)&&
           (entry.card===undefined||(Object.hasOwn(p.cards,entry.card)&&[0,1].includes(entry.side)))))));
@@ -6750,6 +6818,11 @@ SOFTWARE.
     const rules=battleProject(b,p);
     const stage=config.stage, story=config.mode==='story', boss=story&&storyEncounter(p,stage,config.encounter).boss;
     const r={...b.result,config,hp:b.sides.map(s=>s.hp),drops:[],bonuses:[],id:x.serial,seed:b.seed};
+    if(b.tactics){
+      const {sources,...review}=b.tactics.review??{status:'unused'};
+      r.planReview=review;
+      if(config.practice&&config.tacticalPause)r.practiceDeck=b.decks[0].slice();
+    }
     const award=(label,n)=>{x.material+=n;r.bonuses.push({label,n});};
     if(config.practice){
       r.log=B.battleSummary(b);
@@ -6757,8 +6830,8 @@ SOFTWARE.
     }
     if(b.feedback?.summary?.length)r.log=B.battleSummary(b);
     if(config.mode==='basics'){
-      const tactical=Object.hasOwn(B.tacticalLessons,config.course);
-      if(win&&tactical)x.interceptionCleared=true;
+      const tactical=Object.hasOwn(B.tacticalLessons,config.course)?B.tacticalLessons[config.course]:null;
+      if(win&&tactical)x[tactical.progressFlag]=true;
       if(win&&!tactical&&(!config.course||config.course==='combat'))x.basicsCleared=true;
       if(win&&config.course&&!tactical){
         const completed=x.basicLessonsCleared??=[];
@@ -6843,9 +6916,9 @@ SOFTWARE.
     const practice=c.mode==='battle'&&c.practice===true&&rules.applauseRevision===1;
     const tacticalPause=c.tacticalPause===true;
     if(c.practice&&!practice)return false;
-    if(c.tacticalPause!==undefined&&(!tacticalPause||!practice))return false;
     if(c.weekly!==undefined&&(c.mode!=='battle'||practice||!rules.applauseRevision||!Object.hasOwn(weeklyRules,c.weekly)))return false;
     if(c.weeklyWeek!==undefined&&(!Number.isSafeInteger(c.weeklyWeek)||c.weeklyWeek<0||c.weekly!==weeklyRuleId(c.weeklyWeek)))return false;
+    if(c.tacticalPause!==undefined&&(!tacticalPause||(!practice&&c.weeklyWeek===undefined)))return false;
     if(c.course!==undefined){
       const factionCourse=c.mode==='tutorial'&&(c.course==='advanced'&&rules.tacticalRevision||
         c.course==='practice'&&rules.cardRoleRevision);
@@ -6854,7 +6927,7 @@ SOFTWARE.
       if(!lesson||!(factionCourse||basicCourse))return false;
     }
     if(!lesson&&!validDeck(rules,f,practice?c.ids:x.decks[f],practice&&!tacticalPause?undefined:x.owned))return false;
-    if(tacticalPause&&(x.decks[f].length!==c.ids.length||x.decks[f].some((id,index)=>id!==c.ids[index])))return false;
+    if(practice&&tacticalPause&&(x.decks[f].length!==c.ids.length||x.decks[f].some((id,index)=>id!==c.ids[index])))return false;
     if(c.mode==='story'&&!storyAvailable(rules,x,stage,c.encounter))return false;
     const opponent=lesson?{faction:lesson.opponent,variant:0,difficulty:0}:c.mode==='story'?storyEncounter(rules,stage,c.encounter):c;
     const ef=c.mode==='battle'?c.enemy:opponent.faction;
@@ -6962,10 +7035,24 @@ SOFTWARE.
       for(const side of [b.priority,1-b.priority]){
         const action=queues[side].shift();
         // Already accepted at the displayed cost. Recharge during this tick must not switch its mode.
-        if(action&&!b.result && B.play(b,p,side,action,false,true)) b.replay.push({sequence:b.replay.length+1,tick:b.tick,side,...action});
+        if(action&&!b.result && B.play(b,p,side,action,false,true)){
+          b.replay.push({sequence:b.replay.length+1,tick:b.tick,side,...action});
+          if(side===0&&b.tactics?.submittedAt===b.tick-1)b.tactics.review.status='played';
+        }
       }
     }
-    if(!b.result) B.clash(b,p);
+    if(!b.result){
+      const review=b.tactics?.review;
+      if(review?.due===b.tick){
+        review.directDamage=0;
+        // Compare the same units at the original time, strictly within normal lane attacks.
+        B.clash(b,p,(side,uid,power)=>{
+          if(side!==1)return;
+          if(review.sources.includes(uid))review.directDamage+=power;
+          else review.otherDamage=(review.otherDamage??0)+power;
+        });
+      }else B.clash(b,p);
+    }
     if(contested)b.priority=1-b.priority;
   }
   function tick(st,p) {
@@ -7006,8 +7093,16 @@ SOFTWARE.
         return true;
       }
       if(b.paused)return false;
-      if(c.type==='begin-plan'&&canBeginPlan(b,p)){b.tactics.state='planning';return true;}
-      if(c.type==='skip-plan'&&b.tactics?.state==='planning'){b.tactics.state='spent';return true;}
+      if(c.type==='begin-plan'&&canBeginPlan(b,p)){
+        const [defender,attacker]=b.sides, threat=B.nextLeaderThreat(b,0);
+        const sources=B.slots.filter(slot=>attacker.board[slot]?.due===threat.due&&B.targetSlot(defender,slot)===undefined)
+          .map(slot=>attacker.board[slot].uid);
+        b.tactics={state:'planning',review:{status:'opened',tick:b.tick,...threat,sources}};
+        return true;
+      }
+      if(c.type==='skip-plan'&&b.tactics?.state==='planning'){
+        b.tactics.state='spent';b.tactics.review.status='skipped';return true;
+      }
       if(c.type==='finish-lesson'&&B.tutorialStep(b)?.finish){
         b.result={winner:0,reason:'レクチャー完了'};settle(st,p);return true;
       }
@@ -7018,7 +7113,11 @@ SOFTWARE.
         const card=b.sides[0].hand.find(u=>u.uid===c.action.uid);
         if(!B.tutorialAllows(b,card?.id,c.action)||!B.legal(b,battleProject(b,p),0,c.action)||b.pending.some(a=>a.uid===c.action.uid))return false;
         b.pending.push(K.clone(c.action));
-        if(planning)b.tactics={state:'spent',submittedAt:b.tick};
+        if(planning){
+          b.tactics.state='spent';
+          b.tactics.submittedAt=b.tick;
+          Object.assign(b.tactics.review,{status:'unresolved',card:card.id,...(c.action.mode?{mode:c.action.mode}:{})});
+        }
         return true;
       }
       if(c.type==='advance'&&Number.isSafeInteger(c.ticks)&&c.ticks>0&&c.ticks<=72000&&B.canAdvance(b)){
@@ -9310,6 +9409,12 @@ SOFTWARE.
   const difficulties=['入門','標準','上級'];
   const lessonSlots=['上ラインの前列','下ラインの前列','上ラインの後列','下ラインの後列'];
   const releaseHistory=[
+    {date:'2026-11-30',title:'週替わり戦の作戦時間と振り返り',changes:[
+      '週替わり戦で「作戦時間つきで挑戦」を選べます。今週の初回報酬はどちらの挑戦方法でも同じです。',
+      '作戦時間を開いたときの直撃予告と、予定時刻の結果をリザルトで確認できます。',
+      '戦術試運転では、同じ初期手札で再戦して違う配置やスペルを試せます。',
+      '移動スペルで味方の移動元・移動先を予告し、守るラインを選ぶ演習を追加しました。'
+    ]},
     {date:'2026-11-29',title:'直撃警告と交戦予告',changes:[
       '空いたラインから自分のリーダーを狙う攻撃が近づくと、ライン・ダメージ・残り秒数を表示します。',
       '盤面のユニットを押すと、次の攻撃先と、与えるダメージ・反撃で受けるダメージの見込みを確認できます。',
@@ -9479,8 +9584,16 @@ SOFTWARE.
       }else if(mode==='tutorial'||mode==='basics')root.scrollIntoView({block:'start'});
       lastTime=performance.now();
     }
-    function startTacticalTrial(){
-      playStart('battle',faction,undefined,{practice:true,tacticalPause:true,ids:profile().decks[faction].slice()});
+    function startTacticalTrial(seed){
+      playStart('battle',faction,undefined,{practice:true,tacticalPause:true,ids:profile().decks[faction].slice(),
+        ...(seed===undefined?{}:{seed})});
+    }
+    function startWeeklyBattle(tacticalPause=false,expectedWeek){
+      const challenge=B.weeklyChallenge();
+      if(expectedWeek!==undefined&&challenge.weeklyWeek!==expectedWeek){
+        notice='週替わり戦が更新されました。';render();return;
+      }
+      playStart('battle',faction,undefined,{...challenge,...(tacticalPause?{tacticalPause:true}:{})});
     }
     function titleScreen(main){
       const hero=el('div',undefined,'bf-title-art');
@@ -9618,12 +9731,14 @@ SOFTWARE.
           item.append(copy,btn(done?'復習する':'練習する',()=>playStart('basics',faction,course),done?'':'primary'));
           introduction.append(item);
         }
-        const tactical=B.tacticalLessons.intercept;
-        const drill=el('article',undefined,'bf-basic-lesson');
-        const drillCopy=el('div');
-        drillCopy.append(el('h4',tactical.title),el('p',tactical.description));
-        drill.append(drillCopy,btn(profile().interceptionCleared?'戦術演習を復習':'戦術演習を始める',()=>playStart('basics',faction,'intercept')));
-        introduction.append(drill);
+        for(const [course,tactical] of Object.entries(B.tacticalLessons)){
+          const drill=el('article',undefined,'bf-basic-lesson');
+          const drillCopy=el('div');
+          drillCopy.append(el('h4',tactical.title),el('p',tactical.description));
+          const label=course==='intercept'?'戦術演習':'移動演習';
+          drill.append(drillCopy,btn(label+(profile()[tactical.progressFlag]?'を復習':'を始める'),()=>playStart('basics',faction,course)));
+          introduction.append(drill);
+        }
         const controls=el('details',undefined,'bf-tutorial-reference');
         controls.append(el('summary','操作早見表'),
           el('p','ユニットは手札から光った空き枠へ。スペルは対象の上か、対象を選ばない場合は盤面で放す。タップやクリックなら、手札と対象を順に押す。移動スペルは対象の後に移動先を選ぶ。'),
@@ -9769,15 +9884,19 @@ SOFTWARE.
       main.append(info);
       if(!story&&p.applauseRevision){
         const trial=onlinePanel('戦術試運転','選択中のデッキでCPUと対戦します。リーダーへの直撃が迫ると、1戦に一度だけ「作戦時間」を使えます。');
-        const startTrial=btn('戦術試運転を始める',startTacticalTrial,'',!ready);
+        const startTrial=btn('戦術試運転を始める',()=>startTacticalTrial(),'',!ready);
         startTrial.dataset.tacticalTrial='';
         trial.append(el('p','勝利報酬・ミッション進行なし','bf-notice'),startTrial);
         main.append(trial);
         const {weekly:id,weeklyWeek}=B.weeklyChallenge();
+        main.dataset.weeklyWeek=weeklyWeek;
         const weekly=B.weeklyRules[id], panel=onlinePanel('週替わり　'+weekly.name,weekly.text);
         const claimed=weeklyWeek<=(profile().lastWeeklyClear??-1);
         panel.append(el('p',claimed?'今週の初回報酬は獲得済みです。':'今週の初回クリアで素材 ＋'+B.weeklyClearReward,'bf-notice'),
-          btn('週替わり戦を始める',()=>playStart('battle',faction,undefined,B.weeklyChallenge()),'',!ready));
+          el('p','作戦時間つきでは、直撃が迫ったときに1戦に一度だけ時間を止めてカードを1枚使えます。'),
+          row(btn('週替わり戦を始める',()=>startWeeklyBattle(false,weeklyWeek),'',!ready),
+            btn('作戦時間つきで挑戦',()=>startWeeklyBattle(true,weeklyWeek),'',!ready)),
+          el('small','毎週月曜 0:00（日本時間）更新'));
         main.append(panel);
       }
     }
@@ -10132,11 +10251,13 @@ SOFTWARE.
       const label=(B.modeLabels[mode]??'通常発動')+'　コスト '+price;
       const slot=target?.dataset.slot===undefined?undefined:Number(target.dataset.slot);
       const deploy=B.isUnitAction(definition,mode);
+      const moving=slot!==undefined&&moveFrom&&B.moveTarget.has(unit.id);
       let spellHint='';
       if(target&&!deploy){
         const action=B.options(b,rules,0,unit).find(option=>!option.blank&&option.mode===mode&&
-          option.target===slot&&option.dest===undefined&&B.tutorialAllows(b,unit.id,option));
-        const key=[b.tick,b.feedback.serial,unit.uid,mode,action?.target,Boolean(action)].join('/');
+          (moving?option.target===moveFrom.slot&&option.dest===slot:option.target===slot&&option.dest===undefined)&&
+          B.tutorialAllows(b,unit.id,option));
+        const key=[b.tick,b.feedback.serial,unit.uid,mode,action?.target,action?.dest,Boolean(action)].join('/');
         if(key!==gesture.spellKey){
           gesture.spellKey=key;
           gesture.spellMarks=B.forecastSpell(b,rules,action)?.marks;
@@ -10144,6 +10265,8 @@ SOFTWARE.
         const marks=gesture.spellMarks;
         arena.setSpellPreview(marks);
         if(marks?.length)spellHint='\n今の盤面での見込み';
+        const exposure=moving?target.querySelector('[data-opens-lane]'):null;
+        if(exposure)spellHint+='\n'+exposure.dataset.opensLane+'ラインが空く';
       }else arena.setSpellPreview();
       if(slot===undefined){
         preview.textContent=label+(target?' ／ 対象指定なし':'')+spellHint;
@@ -10152,7 +10275,9 @@ SOFTWARE.
       const side=Number(target.dataset.side);
       if(!deploy){
         const subject=b.sides[side].board[slot];
-        preview.textContent=label+(subject?' ／ '+(side?'敵 ':'味方 ')+rules.cards[subject.id].name:' ／ '+lessonSlots[slot])+spellHint;
+        const destination=moving?lessonSlots[moveFrom.slot]+' → '+lessonSlots[slot]:
+          subject?(side?'敵 ':'味方 ')+rules.cards[subject.id].name:lessonSlots[slot];
+        preview.textContent=label+' ／ '+destination+spellHint;
         return;
       }
       const lostHp=mode==='light'?definition.hp-definition.evoke.hp:0;
@@ -10197,7 +10322,7 @@ SOFTWARE.
         gesture.preview=preview;gesture.line=line;
         root.append(line,ghost);
         root.setAttribute('data-card-dragging','');
-        selectCard(gesture.uid,false);
+        if(gesture.uid!==selected)selectCard(gesture.uid,false);
       }
       paintDrag();
     }
@@ -10283,7 +10408,8 @@ SOFTWARE.
       main.append(heading,el('p',lessonRedraw?
         '実戦では0〜5枚を自由に選べます。この練習では右端の「'+cards[lessonRedraw].name+'」を1枚引き直しましょう。':
         '引き直したいカードを押して選びます。選ばずに開始することもできます。'),grid,row(confirm,count));
-      if(b.config.tacticalPause)main.append(el('p','戦術試運転　リーダーに直撃が迫ると、1戦に一度だけ作戦時間を使えます。','bf-notice'));
+      if(b.config.tacticalPause)main.append(el('p',(b.config.weekly?'今週の対戦':'戦術試運転')+
+        'では、リーダーに直撃が迫ると1戦に一度だけ作戦時間を使えます。','bf-notice'));
       if(look)main.append(look);
       main.append(details);
       if(lessonRedraw)main.append(btn('講座を中断',()=>dispatch({type:'surrender'})));
@@ -10311,7 +10437,8 @@ SOFTWARE.
       else if(!card)next='盤面とHPの変化を見る';
       else if(hand?.id!==step.card)next='手札の「'+card.name+'」を'+(step.blank?'選ぶ':'ドラッグする');
       else if(step.blank)next='「空撃ち」で次のカードを引く';
-      else if(step.dest!==undefined)next=moveFrom===null?'光っている味方を選ぶ':lessonSlots[step.dest]+'へ移動';
+      else if(step.dest!==undefined||step.dests)next=moveFrom===null?'光っている味方を選ぶ':
+        step.dests?'光った空き枠を押すか、カードを空き枠にドラッグ':lessonSlots[step.dest]+'へ移動';
       else if(step.slots)next='光っている上ラインの空き枠に置く';
       else if(step.slot!==undefined)next=B.isUnitAction(card,mode)?lessonSlots[step.slot]+'で放す':'光っている対象の上で放す';
       else next='盤面で放すか「'+(B.modeLabels[mode]??'発動')+'」を押す';
@@ -10363,12 +10490,15 @@ SOFTWARE.
       const real=legal.filter(o=>!o.blank&&o.mode===currentMode&&B.tutorialAllows(b,hand.id,o));
       if(moveFrom&&mine.board[moveFrom.slot]?.uid!==moveFrom.uid)moveFrom=null;
       const moveSource=moveFrom;
+      const sourceLane=moveSource?moveSource.slot%2:undefined;
+      const exposesLane=moveSource&&B.targetSlot(other,sourceLane)!==undefined&&
+        !mine.board.some((unit,slot)=>unit&&slot%2===sourceLane&&unit.uid!==moveSource.uid);
       const introducing=arena.presentation.introducing;
       const locked=introducing||b.paused||Boolean(b.result)||(remote&&(online.state.phase!=='battle'||online.state.disconnected));
       const planning=b.tactics?.state==='planning';
       const title=remote?'対人戦':lesson?lesson.title:conf.mode==='story'?stage.title:
-        conf.tacticalPause?'戦術試運転':conf.practice?'デッキ試運転':
-          conf.weekly?B.weeklyRules[conf.weekly].name:B.deckName(battleData,conf.enemy,conf.variant,{mode:conf.mode});
+        conf.weekly?B.weeklyRules[conf.weekly].name:conf.tacticalPause?'戦術試運転':
+          conf.practice?'デッキ試運転':B.deckName(battleData,conf.enemy,conf.variant,{mode:conf.mode});
       const tacticalLesson=basics&&Object.hasOwn(B.tacticalLessons,conf.course);
       const subtitle=remote?(online.state.matchType==='random'?'ランダムマッチ':'ルーム '+online.state.session.code):
         tacticalLesson?'戦術演習':basics?'基本操作':lesson?'チュートリアル':difficulties[conf.difficulty];
@@ -10429,24 +10559,35 @@ SOFTWARE.
           const targets=real.filter(a=>moving&&moveSource?a.target===moveSource.slot&&a.dest===i:a.target===i);
           const actionable=!locked&&side===optSide&&targets.length>0;
           const deploying=actionable&&B.isUnitAction(d,currentMode);
+          const movingHere=actionable&&moving&&Boolean(moveSource);
+          const sourceHere=!locked&&moving&&side===0&&moveSource?.slot===i;
+          const exposure=movingHere&&exposesLane&&i%2!==sourceLane;
           const reading=Boolean(u&&inspected?.uid===u.uid&&inspected.side===side);
-          if(u&&!actionable)n.setAttribute('aria-pressed',String(reading));
+          if(u&&!actionable)n.setAttribute('aria-pressed',String(reading||sourceHere));
           else n.removeAttribute('aria-pressed');
-          placement.hidden=!deploying||Boolean(guide&&!guide.slots);
-          if(deploying){
-            const power=B.frontPower({atk:B.deploymentAttack(d,hand,currentMode)},i);
+          placement.hidden=!(deploying||movingHere)||Boolean(guide&&!guide.slots&&!guide.dests);
+          if(exposure&&!placement.hidden)placement.dataset.opensLane=sourceLane?'下':'上';
+          else delete placement.dataset.opensLane;
+          if(!placement.hidden){
+            const unit=movingHere?mine.board[moveSource.slot]:{atk:B.deploymentAttack(d,hand,currentMode)};
+            const power=B.frontPower(unit,i);
             const intercept=B.targetSlot(mine,i)===undefined&&Boolean(other.board[i%2]||other.board[i%2+2]);
-            placement.textContent=(intercept?'迎撃 ・ ':'')+'攻撃 '+power;
+            const attackNote=(intercept?'迎撃 ・ ':'')+'攻撃 '+power;
+            placement.textContent=attackNote+(exposure?'\n'+placement.dataset.opensLane+'が空く':'');
+            n.setAttribute('aria-description',attackNote+(exposure?'。'+placement.dataset.opensLane+'ラインが空く':''));
           }
+          else n.removeAttribute('aria-description');
           const inspectTarget=guide?.inspect?.side===side&&guide.inspect.slot===i&&
             (inspected?.side!==side||inspected?.i!==i);
           n.classList.toggle('valid',actionable);
+          n.toggleAttribute('data-move-source',sourceHere);
           n.classList.toggle('bf-lesson-target',!locked&&Boolean(guide&&(actionable||inspectTarget)));
           n.toggleAttribute('data-guide-pointer',!locked&&Boolean(guide&&(actionable||inspectTarget)));
           if(actionable){navTargets.push(n);n.onclick=()=>{
             if(moving&&!moveSource){moveFrom={slot:i,uid:u.uid};stamp='';render();}
             else use({...targets[0],targetUid:moveSource?.uid??u?.uid});
           };}
+          else if(sourceHere)n.onclick=()=>{moveFrom=null;stamp='';render();};
           else if(u)n.onclick=()=>{
             selected=null;moveFrom=null;
             inspected=reading?null:{side,i,uid:u.uid};stamp='';render();
@@ -10541,7 +10682,8 @@ SOFTWARE.
         if(hand){
           if(spend>mine.cost)next=planning?'コストが足りません。ほかのカードを選ぶ':'コストがあと'+(spend-mine.cost)+'必要';
           else if(immediate)next=spellMarks?.length?'枠は今の盤面での見込み。発動ボタンかドラッグで使用':'発動ボタンを押すか、盤面で放す';
-          else if(navTargets.length)next=moveFrom!==null?'光っている移動先を選ぶ':B.isUnitAction(d,currentMode)?'光っている空き枠に置く':'光っている対象を選ぶ';
+          else if(navTargets.length)next=moveFrom!==null?'光っている移動先を選ぶ。カードをそこへドラッグすると予告が見られます。':
+            B.isUnitAction(d,currentMode)?'光っている空き枠に置く':'光っている対象を選ぶ';
           else if(B.isUnitAction(d,currentMode))next='空き枠がありません';
           else next=planning?'発動できる対象がいません。ほかのカードを選ぶ':
             currentMode?'発動できる対象がいません':'対象がいません。空撃ちで手札を補充できます。';
@@ -10679,6 +10821,40 @@ SOFTWARE.
       }
       details.append(list,cardDetail);main.append(details);
     }
+    function appendPlanReview(main,review){
+      if(!review)return;
+      const panel=el('section',undefined,'bf-plan-review');
+      panel.append(el('h3','作戦時間の振り返り'));
+      if(review.status==='unused'){
+        panel.append(el('p','今回は使用しませんでした。リーダーへの直撃まで残り3秒以内で使えます。'));
+        main.append(panel);
+        return;
+      }
+      const lanes=['上ライン','下ライン','上下ライン'];
+      const label=review.status==='skipped'?'見送って再開':review.status==='opened'?'選択中に終了':
+        (p.cards[review.card]?.name??'カード')+(review.mode?'（'+B.modeLabels[review.mode]+'）':'')+
+          (review.status==='played'?'を使用':'を選択・未発動');
+      const route=el('div',undefined,'bf-plan-review-route');
+      route.append(el('strong',label),el('span',lanes[review.lanes-1]+' · 着弾予定 '+(review.due/20).toFixed(1)+'秒'));
+      panel.append(route);
+      const comparison=el('dl',undefined,'bf-plan-review-damage');
+      const actual=review.directDamage===undefined?undefined:review.directDamage+(review.otherDamage??0);
+      const max=Math.max(1,review.damage,actual??0);
+      for(const [name,damage] of [['予告された直撃',review.damage],['予定時刻の直撃',actual]]){
+        const line=el('div');
+        const meter=el('i');
+        meter.style.setProperty('--plan-damage',(damage??0)/max*100+'%');
+        meter.setAttribute('aria-hidden','true');
+        const value=el('dd');
+        value.append(el('b',damage===undefined?'確認前に決着':damage+'ダメージ'),meter);
+        line.append(el('dt',name),value);
+        comparison.append(line);
+      }
+      const details=review.otherDamage?'予告された敵から '+review.directDamage+' ／ ほかの敵から '+review.otherDamage:
+        '配置やカード効果で、予告から着弾までに状況は変わります。';
+      panel.append(comparison,el('p',details,'bf-plan-review-note'));
+      main.append(panel);
+    }
     function resultScore(leaders,hp,{winner,reason},faction){
       const panel=el('section',undefined,'bf-result-score');
       panel.setAttribute('aria-label','リーダーの残りHP');
@@ -10708,9 +10884,10 @@ SOFTWARE.
         const tactical=Object.hasOwn(B.tacticalLessons,conf.course);
         header(main,tactical?(win?'演習クリア':'演習終了'):(win?'レクチャー完了':'レクチャー終了'),false);
         const brief=el('div',undefined,'bf-brief');
-        const lesson=B.getLesson(conf), fromTutorial=page==='tutorial';
+        const lesson=B.getLesson(conf), fromTutorial=tactical||page==='tutorial';
+        const failure=r.reason==='降参'?undefined:lesson.failure;
         brief.append(drawArt(profile().skins[conf.faction],self.name),el('h3',lesson.title),
-          el('p',win?lesson.summary:tactical?'演習を中断しました。':'レクチャーを中断しました。'));
+          el('p',win?lesson.summary:failure??(tactical?'演習を中断しました。':'レクチャーを中断しました。')));
         main.append(brief);
         for(const v of r.bonuses)main.append(el('p',v.label+'　素材 ＋'+v.n,'bf-tutorial-reward'));
         const openStory=()=>{page='story';faction=conf.faction;selectChapter(0);dispatch({type:'home'});};
@@ -10753,13 +10930,21 @@ SOFTWARE.
       main.append(resultScore(battleLeaders(conf,stage),r.hp,r,conf.faction));
       if(story&&win)main.append(el('p',stage.outro+(conf.stage===4&&conf.encounter!==0?'　'+self.ending:''),'bf-brief'));
       if(r.drops.length)main.append(rewardCards(r.drops));
+      appendPlanReview(main,r.planReview);
       appendBattleLog(main,r.log);
+      function restoreSetup(){
+        faction=conf.faction;enemy=conf.enemy;variant=conf.variant;level=conf.difficulty;chapter=conf.stage??0;encounter=conf.encounter??0;
+      }
       if(conf.practice){
         if(conf.tacticalPause){
-          const restoreSetup=()=>{faction=conf.faction;enemy=conf.enemy;variant=conf.variant;level=conf.difficulty;};
-          main.append(el('p','戦術試運転　報酬なし'),row(
-            btn('条件選択',()=>{restoreSetup();go('battle',false);}),
-            btn('再戦',()=>{restoreSetup();startTacticalTrial();},'primary')));
+          const deck=profile().decks[conf.faction];
+          const sameDeck=r.practiceDeck?.length===deck.length&&r.practiceDeck.every((id,index)=>id===deck[index]);
+          const ready=B.validDeck(p,conf.faction,deck,profile().owned);
+          const retry=seed=>{restoreSetup();page='battle';startTacticalTrial(seed);};
+          const actions=row(btn('条件選択',()=>{restoreSetup();go('battle',false);}),
+            btn('再戦',()=>retry(),sameDeck?'':'primary',!ready));
+          if(sameDeck&&Number.isInteger(r.seed))actions.append(btn('同じ初手で再戦',()=>retry(r.seed),'primary',!ready));
+          main.append(el('p',sameDeck?'引き直し前の5枚をそろえ、前列と後列など最初の一手を変えて比べられます。':'戦術試運転　報酬なし'),actions);
         }else main.append(el('p','デッキ試運転　報酬なし'),btn('デッキ編集へ戻る',()=>go('deck'),'primary'));
         return;
       }
@@ -10772,14 +10957,16 @@ SOFTWARE.
       }
       const nextOperation=story&&win&&(conf.encounter===0||conf.stage<4);
       function returnToSetup(){
-        faction=conf.faction;enemy=conf.enemy;variant=conf.variant;level=conf.difficulty;chapter=conf.stage??0;encounter=conf.encounter??0;
+        restoreSetup();
         page=story?'story':'battle';dispatch({type:'home'});
       }
+      const changedWeek=conf.weeklyWeek!==undefined&&conf.weeklyWeek!==B.weeklyChallenge().weeklyWeek;
       main.append(row(btn('ホーム',()=>{page='home';dispatch({type:'home'});}),btn('条件選択',returnToSetup),
-        btn(nextOperation?'次の戦闘へ':'再戦',()=>{
+        btn(nextOperation?'次の戦闘へ':changedWeek?'今週の作戦へ':'再戦',()=>{
           returnToSetup();
           if(nextOperation){if(conf.encounter===0)encounter=1;else selectChapter(conf.stage+1);render();}
-          else playStart(story?'story':'battle',faction,undefined,conf.weekly?B.weeklyChallenge():{});
+          else if(conf.weekly)startWeeklyBattle(conf.tacticalPause,conf.weeklyWeek);
+          else playStart(story?'story':'battle');
         },'primary')));
     }
     function syncAudio(s){
@@ -10966,6 +11153,8 @@ SOFTWARE.
       if(Math.floor(now/250)!==clockStamp){
         clockStamp=Math.floor(now/250);
         const room=online.state, time=Date.now();
+        const shownWeek=root.firstElementChild?.dataset.weeklyWeek;
+        if(shownWeek!==undefined&&Number(shownWeek)!==B.weeklyChallenge(time).weeklyWeek)render();
         for(const clock of root.querySelectorAll('[data-match-clock]')){
           if(clock.dataset.matchClock==='search')clock.textContent='検索開始から '+Math.max(0,Math.floor((time-(room.searchStarted??time))/1000))+'秒';
           else clock.textContent=room.reconnectAt?'通信復帰の猶予　あと約'+Math.max(0,Math.ceil((room.reconnectAt-time)/1000))+'秒':'対戦相手との通信を待っています。';
