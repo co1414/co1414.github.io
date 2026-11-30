@@ -1748,6 +1748,9 @@
   border-color:#81e4cc;
 }
 .bf-menu-heading:focus-visible {outline:2px solid var(--teal);outline-offset:4px}
+.bf-autosave-status {display:block;margin:0 0 8px;color:#afdfd5;font-size:.76rem}
+.bf .bf-autosave-resume {max-width:580px}
+.bf .bf-autosave-resume .bf-row {margin-bottom:0}
 .bf-tutorial-courses {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .bf-tutorial-course {
   display:grid;
@@ -7073,6 +7076,9 @@ SOFTWARE.
   function act(st,p,c){
     const x=st.profile,b=st.battle;
     if(c.type==='start')return start(st,p,c);
+    if(c.type==='home'&&(st.screen!=='battle'||c.abandon===true)){
+      x.last=null;st.screen='home';st.battle=null;return true;
+    }
     if(st.screen==='battle'){
       const lessonRedraw=b.opening&&B.getLesson(b.config)?.opening;
       if(c.type==='surrender'&&(!b.opening||lessonRedraw)){
@@ -7131,7 +7137,6 @@ SOFTWARE.
       for(const id of Object.keys(p.cards))st.profile.owned[id]??=0;
       st.screen=c.value.last?'result':'home';return true;
     }
-    if(c.type==='home'){x.last=null;st.screen='home';st.battle=null;return true;}
     if(c.type==='deck'&&factions.includes(c.faction)&&validDeck(p,c.faction,c.ids,x.owned,false)){x.decks[c.faction]=c.ids.slice();return true;}
     if(c.type==='deck-draft'&&factions.includes(c.faction)&&deckShelf(x,c.faction).slots[deckShelf(x,c.faction).active].draft&&
       validDeck(p,c.faction,c.ids,undefined,false)){x.decks[c.faction]=c.ids.slice();return true;}
@@ -9403,12 +9408,111 @@ SOFTWARE.
   };
 })(globalThis.Kotonoha);
 
+(function (K) {
+  'use strict';
+
+  const checkpointInterval = 1000;
+
+  K.Boundary.createAutosave = function (engine, storage = () => globalThis.localStorage, now = () => performance.now()) {
+    const project = engine.project;
+    const legacyKey = 'kotonoha:boundary:profile:' + project.id;
+    const key = legacyKey + ':autosave';
+    const fingerprint = K.fingerprint(project);
+    let expected = null, profileText, checkpoint, battle, battleBase, lastCommand, lastAttempt = -Infinity;
+    let status = 'empty';
+
+    function restore() {
+      let raw, data, profile;
+      try {
+        const store = storage();
+        expected = store.getItem(key);
+        raw = expected ?? store.getItem(legacyKey);
+        if (raw === null) return;
+        data = JSON.parse(raw);
+        profile = data?.version === 2 ? data.profile : data;
+        if (!K.Boundary.profileOK(profile, project)) {
+          status = 'invalid';
+          return;
+        }
+      } catch {
+        status = typeof raw === 'string' ? 'invalid' : 'unavailable';
+        return;
+      }
+
+      if (data.version === 2 && data.replay !== undefined) {
+        try {
+          engine.load(data.replay);
+          if (engine.state.screen === 'battle' && JSON.stringify(engine.state.profile) === JSON.stringify(profile)) {
+            status = 'saved';
+            return;
+          }
+          engine.reset();
+        } catch {
+          // The profile and reward progress are still usable when a battle cannot be replayed.
+        }
+        status = 'battle-unavailable';
+      } else status = 'saved';
+      engine.dispatch({type:'profile',value:profile});
+    }
+
+    function save(force = false) {
+      const {state, history} = engine;
+      const active = state.screen === 'battle' ? state.battle : null;
+      const command = history.at(-1);
+      const time = now();
+      if (active && active === battle && command?.type === 'advance' && command === lastCommand &&
+          !force && time - lastAttempt < checkpointInterval) return;
+
+      profileText = JSON.stringify(state.profile);
+      const profile = JSON.parse(profileText);
+      if (!active) checkpoint = {history,index:history.length,profile};
+      if (active !== battle) {
+        battleBase = active && checkpoint?.history === history && history[checkpoint.index]?.type === 'start' ? checkpoint : null;
+        battle = active;
+      }
+      if (!history.length) return;
+      lastCommand = command;
+      lastAttempt = time;
+
+      const data = {version:2,profile};
+      if (active) {
+        const commands = battleBase ? [{type:'profile',value:battleBase.profile},...history.slice(battleBase.index)] : history;
+        data.replay = JSON.stringify({version:1,project:project.id,fingerprint,commands});
+      }
+      const raw = JSON.stringify(data);
+      if (raw === expected) return;
+      try {
+        const store = storage();
+        const existing = store.getItem(key);
+        if (existing !== expected && existing !== raw) {
+          status = 'conflict';
+          return;
+        }
+        if (existing !== raw) store.setItem(key,raw);
+        expected = raw;
+        status = 'saved';
+      } catch {
+        status = 'unavailable';
+      }
+    }
+
+    return {restore,save,get status(){return status;},get profile(){return profileText&&JSON.parse(profileText);}};
+  };
+})(globalThis.Kotonoha);
+
 (function(K){
   'use strict';
   const B=K.Boundary, original=K.mount;
   const difficulties=['入門','標準','上級'];
   const lessonSlots=['上ラインの前列','下ラインの前列','上ラインの後列','下ラインの後列'];
+  const autosaveNotices={invalid:'オートセーブを読み込めませんでした。',
+    conflict:'別のタブでオートセーブが更新されました。最新の進行を続けるには再読み込みしてください。',
+    unavailable:'オートセーブが使えません。「セーブデータ管理」からファイルに保存できます。'};
   const releaseHistory=[
+    {date:'2026-11-30',title:'オートセーブと対戦の再開',changes:[
+      'デッキや所持カードに加え、CPU戦とチュートリアルの途中経過をブラウザーに保存します。',
+      '途中の対戦があると、次に開いたときに「続きから再開」を選べます。'
+    ]},
     {date:'2026-11-30',title:'週替わり戦の作戦時間と振り返り',changes:[
       '週替わり戦で「作戦時間つきで挑戦」を選べます。今週の初回報酬はどちらの挑戦方法でも同じです。',
       '作戦時間を開いたときの直撃予告と、予定時刻の結果をリザルトで確認できます。',
@@ -9456,19 +9560,23 @@ SOFTWARE.
   }
   function mount(container,p,opts={}){
     const engine=new K.Engine(p), root=el('section',undefined,'bf'), key='kotonoha:boundary:profile:'+p.id;
+    const autosave=B.createAutosave(engine);
     root.tabIndex=-1;container.replaceChildren(root);
     if(K.boundaryArt.menu) root.style.setProperty('--bf-menu-background','url("'+K.boundaryArt.menu+'")');
     let page='title', faction='F', enemy='S', variant=0, level=1, chapter=0, filter='all', kind='all', rarity='all', cost='all', tag='all', catalog='all', bookQuery='', detail=null;
     let encounter=0, tutorialTab;
-    let selected=null, moveFrom=null, inspected=null, cursor=0, navTargets=[], notice='', stamp='', timer=0,lastTime=performance.now(), carry=0, lastLog='', saved='', resetGuard=false;
-    let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches, artTab='cards', lastProfile=null, previousScreen='';
+    let selected=null, moveFrom=null, inspected=null, cursor=0, navTargets=[], notice='', stamp='', timer=0,lastTime=performance.now(), carry=0, lastLog='', resetGuard=false;
+    let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches, artTab='cards', previousScreen='';
     let arena=null, endingBattle=null, resultTimer, deckEditor=null, deckReturn='home';
     let gesture=null, dropHover=null, onlineRecord, onlineRecordPending=false, recordedMatch, clockStamp=-1;
     const introKey=key+':tutorial-intro';
     let tutorialIntroSeen=false;
     try{tutorialIntroSeen=localStorage.getItem(introKey)==='seen';}catch{}
     const battleInput='[data-battle-input]';
-    try{const raw=localStorage.getItem(key);if(raw){const v=JSON.parse(raw);if(B.profileOK(v,p))engine.dispatch({type:'profile',value:v});} const motion=localStorage.getItem(key+':motion');if(motion)reduced=motion==='off';}catch{notice='自動保存を利用できません。セーブファイルで保存できます。';}
+    autosave.restore();
+    let resumeBattle=engine.state.screen==='battle'?engine.state.battle:null;
+    if(autosave.status==='battle-unavailable')notice='対戦の途中データを読み込めませんでした。所持カードや達成済みの進行状況を復元しました。';
+    try{const motion=localStorage.getItem(key+':motion');if(motion)reduced=motion==='off';}catch{}
     const cardCount=Object.keys(p.cards).length;
     const audioOptions={music:true,effects:true,musicVolume:.60,effectsVolume:.75,muted:false};
     try{
@@ -9603,6 +9711,30 @@ SOFTWARE.
       hero.append(drawArt('title','崩れる線路を駆け抜ける灯守リゼ、機関長イオ、記録官トオリ、灯装隊長エンジ'),copy);
       main.append(hero);
     }
+    function resumeScreen(main,b){
+      header(main,'対戦のオートセーブ',false);
+      const conf=b.config, lesson=B.getLesson(conf,Boolean(b.autoModes));
+      const title=lesson?.title??(conf.mode==='story'?B.storyEncounter(p,conf.stage,conf.encounter)?.title:
+        conf.weekly?B.weeklyRules[conf.weekly].name:B.deckName(B.battleProject(b,p),conf.enemy,conf.variant,{mode:'battle'}));
+      const saved=el('section',undefined,'bf-brief bf-autosave-resume');
+      const hp=b.sides.map(side=>side.hp);
+      saved.append(el('h3',title),el('p',b.opening?'最初の手札の選択から':
+        '開始から '+(b.tick/20).toFixed(1)+'秒 · 自分 HP '+hp[0]+' ／ 相手 HP '+hp[1]));
+      saved.append(row(btn('続きから再開',()=>{
+        resumeBattle=null;
+        page=lesson?'tutorial':conf.mode==='story'?'story':'battle';
+        faction=conf.faction;enemy=conf.enemy;variant=conf.variant;level=conf.difficulty;
+        chapter=conf.stage??0;encounter=conf.encounter??0;
+        carry=0;lastTime=performance.now();stamp='';
+        if(b.paused&&!B.tutorialStep(b)?.pause)engine.dispatch({type:'pause'});
+        else render();
+      },'primary'),btn('この対戦を終了',()=>{
+        resumeBattle=null;
+        if(page!=='online')page='home';
+        engine.dispatch({type:'home',abandon:true});
+      })));
+      main.append(saved);
+    }
     function dismissTutorialIntro(){
       if(tutorialIntroSeen)return;
       tutorialIntroSeen=true;
@@ -9613,6 +9745,7 @@ SOFTWARE.
       title.className='bf-menu-heading';title.tabIndex=-1;
       bar.append(title,el('span','素材 '+profile().material,'bf-material'),btn('タイトルへ',()=>go('title')));
       main.append(bar);
+      if(autosave.status==='saved')main.append(el('small','オートセーブ済み','bf-autosave-status'));
       if(!tutorialIntroSeen&&profile().serial===0){
         const intro=el('section',undefined,'bf-tutorial-intro');
         intro.append(el('h3','はじめての方へ'),
@@ -10970,8 +11103,9 @@ SOFTWARE.
         },'primary')));
     }
     function syncAudio(s){
-      const b=s.battle, config=b?.config;
-      audio.sync({screen:b?.opening?'home':s.screen,battle:b,result:s.profile.last,page,project:p,hidden:document.hidden,
+      const recovering=resumeBattle&&s.battle===resumeBattle;
+      const b=recovering?null:s.battle, config=b?.config;
+      audio.sync({screen:recovering||b?.opening?'home':s.screen,battle:b,result:s.profile.last,page,project:p,hidden:document.hidden,
         boss:config?.mode==='story'&&Boolean(B.storyEncounter(p,config.stage,config.encounter)?.boss)});
     }
     function audioSettings(main){
@@ -11004,22 +11138,25 @@ SOFTWARE.
       const muteHadFocus=hadFocus&&active.classList.contains('bf-mute-toggle');
       root.toggleAttribute('data-reduced',reduced);
       const s=state(), b=s.battle, x=profile();
+      const recovering=Boolean(resumeBattle&&b===resumeBattle&&!online.state.session);
       syncAudio(s);
-      const showOpening=s.screen==='battle'&&b.opening;
-      const showBattle=(s.screen==='battle'&&!showOpening)||Boolean(b&&b===endingBattle);
-      const showOnline=page==='online'&&!showOpening&&!showBattle;
+      const showOpening=!recovering&&s.screen==='battle'&&b.opening;
+      const showBattle=!recovering&&((s.screen==='battle'&&!showOpening)||Boolean(b&&b===endingBattle));
+      const showOnline=!recovering&&page==='online'&&!showOpening&&!showBattle;
       const showEditor=s.screen!=='battle'&&!showBattle&&s.screen!=='result'&&page==='deck';
+      const saveNotice=autosaveNotices[autosave.status];
       if(showEditor&&deckEditor&&root.contains(deckEditor.element)){
-        deckEditor.update(notice);
+        deckEditor.update(notice||saveNotice);
         return;
       }
       const main=el('div',undefined,'bf-inner'+(showBattle||(!showOnline&&s.screen==='result')||page==='title'?'':' bf-menu-screen'));
-      main.dataset.page=showOpening?'opening':showBattle?'arena':showOnline?'online':s.screen==='result'?'result':page;
+      main.dataset.page=recovering?'home':showOpening?'opening':showBattle?'arena':showOnline?'online':s.screen==='result'?'result':page;
       if(s.screen==='result'&&!showBattle&&!showOnline&&x.last&&!['basics','tutorial'].includes(x.last.config.mode)){
         main.dataset.outcome=B.resultTone(x.last.winner);
       }
       let openingButton;
-      if(showOpening)openingButton=openingHand(main,b);
+      if(recovering)resumeScreen(main,b);
+      else if(showOpening)openingButton=openingHand(main,b);
       else if(showBattle)battle(main,b);
       else if(showOnline)onlineMenu(main);
       else if(s.screen==='result'&&x.last)results(main,x.last);
@@ -11042,7 +11179,7 @@ SOFTWARE.
           back:()=>go(deckReturn)
         });
         main.append(deckEditor.element);
-        deckEditor.update(notice);
+        deckEditor.update(notice||saveNotice);
       }
       else if(page==='book')library(main);
       else if(page==='missions')missions(main);
@@ -11056,6 +11193,7 @@ SOFTWARE.
           btn('戦闘モーション　'+(reduced?'オフ':'オン'),()=>{reduced=!reduced;try{localStorage.setItem(key+':motion',reduced?'off':'on');}catch{}render();}));
       }
       if(notice&&!showEditor)main.append(el('p',notice,'bf-notice'));
+      if(saveNotice&&!showEditor)main.append(el('p',saveNotice,'bf-notice'));
       if(page==='online'&&!showOnline)main.append(onlineError());
       const soundControl=muteButton();
       main.querySelector('.bf-heading,.bf-title-art,.bf-editor-title')?.append(soundControl);
@@ -11093,6 +11231,7 @@ SOFTWARE.
     }
     function sync(){
       const s=state(), b=s.battle;
+      if(engine.state.battle!==resumeBattle)resumeBattle=null;
       if(endingBattle&&b!==endingBattle){
         clearTimeout(resultTimer);
         endingBattle=null;
@@ -11104,20 +11243,19 @@ SOFTWARE.
           render();
         },2300);
       }
-      if(!engine.history.length&&saved&&!resetGuard){
-        resetGuard=true;engine.dispatch({type:'profile',value:JSON.parse(saved)});resetGuard=false;return;
+      const preserved=!engine.history.length&&!resetGuard&&autosave.profile;
+      if(preserved){
+        resetGuard=true;engine.dispatch({type:'profile',value:preserved});resetGuard=false;return;
       }
-      if(s.screen!=='battle'||previousScreen!=='battle'||s.profile!==lastProfile){
-        const data=JSON.stringify(s.profile);
-        if(data!==saved){try{localStorage.setItem(key,data);}catch{notice='自動保存できません。セーブを保存でファイルに残せます。';}saved=data;}
-      }
+      const saveStatus=autosave.status;
+      autosave.save();
       if(s.screen==='battle'){
         const replaced=arena?.battle!==b;
         if(replaced){cancelGesture();selected=null;moveFrom=null;inspected=null;carry=0;lastTime=performance.now();}
         const next=JSON.stringify([b.paused,b.tutorialStep,b.tactics?.state,b.sides.map(v=>[v.hp,v.cost,v.ferocity,v.clues,v.cluesGained,v.cluesSpent,v.revivals,v.treasure,v.charge,v.applause,v.board,v.hand,v.grave.length]),selected,moveFrom,inspected]);
-        if(replaced||next!==stamp){stamp=next;render();}else{syncAudio(s);animate(b);}
+        if(replaced||next!==stamp||saveStatus!==autosave.status){stamp=next;render();}else{syncAudio(s);animate(b);}
       }else{stamp='';render();}
-      previousScreen=s.screen;lastProfile=s.profile;
+      previousScreen=s.screen;
       const entry=s.log.at(-1)+'/'+(b?.events.at(-1)||'');
       if(lastLog!==entry){lastLog=entry;opts.onChange?.(s,engine);}
     }
@@ -11147,7 +11285,7 @@ SOFTWARE.
       render();
       if(b?.opening)root.firstElementChild.dataset.room=room.session.code;
     }
-    if(isMatchSetup(page)&&!online.state.session)restoreMatchDeck(page);
+    if(isMatchSetup(page)&&!online.state.session&&!resumeBattle)restoreMatchDeck(page);
     const unsubscribe=engine.subscribe(sync);sync();
     function frame(now){
       if(Math.floor(now/250)!==clockStamp){
@@ -11166,7 +11304,7 @@ SOFTWARE.
         if(scroll){window.scrollBy(0,scroll);paintDrag();}
       }
       const s=state();const elapsed=Math.max(0,now-lastTime);lastTime=now;
-      if(s.screen==='battle'&&!s.battle.paused&&!document.hidden){
+      if(s.screen==='battle'&&s.battle!==resumeBattle&&!s.battle.paused&&!document.hidden){
         if(arena?.presentation.introducing){
           arena.presentation.advanceIntro(elapsed);
           if(!arena.presentation.introducing)render();
@@ -11183,12 +11321,14 @@ SOFTWARE.
       if(!document.hidden&&online.state.session)online.reconnect();
       arena?.presentation.visibility(document.hidden);
       const live=state();
-      if(document.hidden&&!online.state.session&&live.screen==='battle'&&!live.battle.opening&&!live.battle.paused&&
+      if(document.hidden&&!online.state.session&&live.screen==='battle'&&live.battle!==resumeBattle&&!live.battle.opening&&!live.battle.paused&&
         live.battle.tactics?.state!=='planning'&&!arena?.presentation.introducing)dispatch({type:'pause'});
       else syncAudio(state());
+      if(document.hidden)flushAutosave();
     }
+    function flushAutosave(){autosave.save(true);}
     function keys(e){
-      const s=state();if(s.screen!=='battle'||s.battle.opening||arena?.presentation.introducing)return;
+      const s=state();if(s.screen!=='battle'||s.battle===resumeBattle||s.battle.opening||arena?.presentation.introducing)return;
       const battleDetails=root.querySelector('.bf-arena-details[open]');
       if(battleDetails&&e.key==='Escape'){
         e.preventDefault();battleDetails.open=false;battleDetails.firstElementChild.focus({preventScroll:true});return;
@@ -11226,8 +11366,9 @@ SOFTWARE.
     root.addEventListener('click',event=>{
       if(event.isTrusted&&event.detail>0&&event.target.closest(battleInput))event.stopImmediatePropagation();
     },true);
-    root.addEventListener('keydown',keys);document.addEventListener('visibilitychange',visibility);timer=requestAnimationFrame(frame);
-    return {engine,focus(){root.focus({preventScroll:true});},setEditMode(){},destroy(){cancelGesture();cancelAnimationFrame(timer);clearTimeout(resultTimer);arena?.dispose();audio.dispose();online.dispose();unsubscribe();document.removeEventListener('visibilitychange',visibility);root.remove();}};
+    root.addEventListener('keydown',keys);document.addEventListener('visibilitychange',visibility);
+    window.addEventListener('pagehide',flushAutosave);timer=requestAnimationFrame(frame);
+    return {engine,focus(){root.focus({preventScroll:true});},setEditMode(){},destroy(){flushAutosave();cancelGesture();cancelAnimationFrame(timer);clearTimeout(resultTimer);arena?.dispose();audio.dispose();online.dispose();unsubscribe();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',flushAutosave);root.remove();}};
   }
   K.mount=(container,p,opts)=>p.genre==='boundary'?mount(container,p,opts):original(container,p,opts);
 })(globalThis.Kotonoha);
