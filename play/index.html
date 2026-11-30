@@ -600,14 +600,53 @@
 .bf .bf-turn-action .bf-row {margin:0 0 3px}
 .bf-turn-action strong {min-width:0;color:#fff5d8;overflow-wrap:anywhere}
 .bf-turn-action small {color:#c4e8ef;white-space:nowrap}
-.bf-card-reference {
-  margin-top:6px;
-  padding:5px 8px;
-  border:1px solid #4b6278;
-  border-radius:5px;
-  background:#132033;
+.bf-effects-scroll {
+  margin-block-start:8px;
+  padding:7px;
+  border:1px solid #425873;
+  border-radius:7px;
+  background:#111c2d;
+  scrollbar-color:#6f8198 #172336;
 }
-.bf-card-reference summary {cursor:pointer;color:#dce8f5;font-size:.82rem}
+.bf-inner[data-page="arena"] > .bf-effects-scroll {
+  max-block-size:clamp(145px,30dvh,300px);
+  overflow:auto;
+  overscroll-behavior-y:contain;
+  scrollbar-gutter:stable;
+}
+.bf-effects-scroll:focus-visible {outline:2px solid var(--teal);outline-offset:2px}
+.bf-effect-group + .bf-effect-group {margin-block-start:9px}
+.bf .bf-effect-group h3 {margin:0 0 5px;color:#d5edf4;font-size:12px}
+.bf-effect-list {
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:5px;
+  align-items:start;
+}
+.bf-effect-list[data-effect-zone="board"] {grid-template-columns:repeat(4,minmax(0,1fr))}
+.bf-effect-card {
+  min-width:0;
+  padding:6px 7px;
+  border:1px solid #364a61;
+  border-radius:5px;
+  background:#19283c;
+  overflow-wrap:anywhere;
+}
+.bf-effect-card[data-current] {border-color:var(--teal);background:#203c46}
+.bf-effect-card header {display:flex;align-items:baseline;gap:5px;line-height:1.35;font-size:12px}
+.bf-effect-card header strong {min-width:0}
+.bf-effect-card .bf-effect-marker {color:#b3d8e6;font-size:11px;font-variant-numeric:tabular-nums}
+.bf-effect-list[data-effect-zone="board"] header {display:grid;gap:1px}
+.bf-effect-card .bf-effect-stats {display:block;font-size:11px}
+.bf .bf-effect-card p {margin:4px 0 0;font-size:12px;line-height:1.5}
+.bf-effect-mode,.bf-effect-tally {border-top:1px solid #3e5166;padding-top:4px}
+.bf-effect-mode b {display:block;color:#abd8e4;font-size:11px}
+.bf-effect-mode[data-active] b,.bf .bf-effect-tally {color:var(--teal)}
+.bf-effect-glossary {border-top:1px solid #3e5166;margin-top:7px}
+.bf .bf-effect-glossary .bf-keyword-note {margin:4px 0 0;font-size:11px}
+@container (width < 650px) {
+  .bf-effect-list,.bf-effect-list[data-effect-zone="board"] {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 .bf-cost-meter {display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .bf-cost-meter.bf-tutorial-cost {padding-inline-end:20px}
 
@@ -629,15 +668,15 @@
   padding:clamp(6px,1.3vw,14px);
 }
 .bf-inner[data-page="arena"] {padding:clamp(7px,1.2cqw,13px)}
-.bf-inner[data-page="arena"] > .bf-heading {margin-bottom:7px}
-.bf-inner[data-page="arena"] > .bf-heading h2 {font-size:clamp(16px,2.3cqw,23px);line-height:1.25}
+.bf-combat-header > .bf-heading {margin-bottom:7px}
+.bf-combat-header > .bf-heading h2 {font-size:clamp(16px,2.3cqw,23px);line-height:1.25}
 .bf-inner[data-page="arena"] .bf-leader-status > strong {font-size:clamp(14px,2.3cqw,19px)}
 .bf-inner[data-page="arena"] .bf-readout {gap:clamp(10px,3cqw,26px);margin-bottom:6px}
 .bf-inner[data-page="arena"] :is(.bf-field,.bf-spells) {margin-bottom:7px}
 .bf-inner[data-page="arena"] .bf-dialogue {min-height:36px}
 .bf .bf-battle-controls {min-width:0}
 .bf .bf-battle-controls .bf-row {gap:5px 8px;margin-bottom:6px}
-.bf .bf-battle-controls :is(.bf-hint,.bf-keyword-note,.bf-card-tally) {margin:5px 0 0;min-height:0;line-height:1.45}
+.bf .bf-battle-controls .bf-hint {margin:5px 0 0;min-height:0;line-height:1.45}
 .bf-battle-controls .bf-tile {min-height:44px;touch-action:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
 .bf [data-battle-input]:not([data-hand-uid]) {touch-action:manipulation}
 .bf[data-card-dragging],.bf[data-card-dragging] .bf-tile {cursor:grabbing}
@@ -728,6 +767,23 @@
     object-fit:contain;
   }
 }
+@media (min-height:641px) {
+  @container (min-width:840px) {
+    .bf-inner[data-page="arena"]:has(> .bf-effects-scroll) {
+      display:grid;
+      grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);
+      grid-template-areas:"battle-head battle-head" "battle-field battle-effects" "battle-tools battle-effects";
+      column-gap:12px;
+      align-items:start;
+    }
+    .bf-inner[data-page="arena"] > * {grid-column:1/-1}
+    .bf-inner[data-page="arena"]:has(> .bf-effects-scroll) > .bf-combat-header {grid-area:battle-head}
+    .bf-inner[data-page="arena"]:has(> .bf-effects-scroll) > .bf-arena {grid-area:battle-field}
+    .bf-inner[data-page="arena"]:has(> .bf-effects-scroll) > .bf-battle-controls {grid-area:battle-tools}
+    .bf-inner[data-page="arena"] > .bf-effects-scroll {grid-area:battle-effects;max-block-size:72dvh;margin:0}
+    .bf-inner[data-page="arena"] .bf-effect-list {grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+}
 @media (max-height:640px) {
   @container (width < 600px) {
     .bf-inner[data-page="arena"] {--battle-lane-height:clamp(72px,15cqw,86px)}
@@ -747,11 +803,14 @@
       align-items:start;
     }
     .bf-inner[data-page="arena"] > * {grid-column:1/-1}
-    .bf-inner[data-page="arena"] > .bf-arena {grid-column:1}
-    .bf-inner[data-page="arena"] > .bf-battle-controls {grid-column:2}
+    .bf-inner[data-page="arena"] > .bf-combat-header {grid-row:1}
+    .bf-inner[data-page="arena"] > .bf-arena {grid-column:1;grid-row:2/span 2}
+    .bf-inner[data-page="arena"] > .bf-battle-controls {grid-column:2;grid-row:2}
+    .bf-inner[data-page="arena"] > .bf-effects-scroll {grid-column:2;grid-row:3;margin-top:4px}
     .bf-arena-detail-panel {width:min(420px,calc(58cqw - 24px))}
     .bf-battle-controls .bf-hand {grid-template-columns:repeat(3,minmax(0,1fr))}
     .bf-battle-controls .bf-tile img {max-height:48px}
+    .bf-inner[data-page="arena"] .bf-effect-list {grid-template-columns:repeat(2,minmax(0,1fr))}
   }
 }
 
@@ -1610,7 +1669,7 @@
 }
 @container (max-width:430px) {
   .bf-inner[data-lesson] .bf-battle-subtitle {display:none}
-  .bf-inner[data-page="arena"] > .bf-heading {gap:5px}
+  .bf-combat-header > .bf-heading {gap:5px}
 }
 .bf-title-art::before,
 .bf-title-art::after {
@@ -2305,9 +2364,6 @@
 .bf-deck-presets h3 {margin-top:0}
 .bf-opening-cards {gap:8px;margin:16px 0}
 .bf-opening-mark {background:#153b46;color:#c9fff3;font-size:11px;padding:4px 6px;text-align:center}
-.bf-inner[data-page="opening"] > .bf-select {max-width:440px}
-.bf-inner[data-page="opening"] > .bf-select select {min-height:40px}
-.bf-opening-details :is(strong,span) {display:block;margin:3px 0}
 .bf .bf-deck-readiness {margin:6px 0;color:#ffe4ae}
 .bf-cpu-details {clear:both;padding-block:4px}
 .bf-cpu-details summary,.bf-online-identity summary {cursor:pointer;padding:5px 0;font-weight:700;color:#e5edf7}
@@ -2315,7 +2371,7 @@
 .bf-online-identity summary {overflow-wrap:anywhere}
 .bf-online-identity form {margin-top:10px}
 .bf-story-operations {display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-.bf-story-goal,.bf-card-tally {border-inline-start:2px solid var(--teal);padding:5px 9px;color:#b9f4ed}
+.bf-story-goal {border-inline-start:2px solid var(--teal);padding:5px 9px;color:#b9f4ed}
 .bf-story-goal strong {font-variant-numeric:tabular-nums}
 .bf-online-room input,.bf-inner[data-page="online"] input {width:min(100%,36rem);padding:7px 10px;border:1px solid var(--line);border-radius:5px;background:#162338;color:var(--ink)}
 @container (max-width:540px) {
@@ -9717,6 +9773,10 @@ SOFTWARE.
     conflict:'別のタブでオートセーブが更新されました。最新の進行を続けるには再読み込みしてください。',
     unavailable:'オートセーブが使えません。「セーブデータ管理」からファイルに保存できます。'};
   const releaseHistory=[
+    {date:'2026-11-30',title:'戦闘中のカード効果を常時表示',changes:[
+      '手札と盤面のカード効果を戦闘中に一覧表示します。軽量・強化発動の条件や、蘇生・証拠などの現在値も確認できます。',
+      '最初の手札の効果も、引き直しを選ぶ前から確認できます。'
+    ]},
     {date:'2026-11-30',title:'バトルダンジョン',changes:[
       '「遊ぶ」に、特殊能力を持った相手に挑む全5戦のダンジョンを2つ追加しました。',
       '各戦の初回勝利でユニットのスタイルを獲得できます。最終戦ではリーダースキンも解放されます。'
@@ -10310,6 +10370,47 @@ SOFTWARE.
       if(d.enhance)box.append(el('p','強化発動（'+d.enhance.cost+'）　'+d.enhance.text));
       for(const tip of B.cardNotes(d))box.append(el('p',tip,'bf-keyword-note'));
     }
+    function effectList(panel,label,kind){
+      const section=el('section',undefined,'bf-effect-group');
+      const list=el('div',undefined,'bf-effect-list');
+      list.dataset.effectZone=kind;
+      section.setAttribute('aria-label',label);
+      section.append(el('h3',label),list);
+      panel.append(section);
+      return list;
+    }
+    function cardEffect(rules,owner,unit,label,{slot,chosen,mode}={}){
+      const card=rules.cards[unit.id], onBoard=slot!==undefined;
+      const entry=el('article',undefined,'bf-effect-card');
+      entry.dataset.effectCard=unit.id;
+      entry.dataset.effectUid=unit.uid;
+      entry.toggleAttribute('data-current',Boolean(chosen));
+      const title=el('header');
+      title.append(el('small',label,'bf-effect-marker'),el('strong',card.name));
+      entry.append(title);
+      if(onBoard){
+        const attack=B.frontPower(unit,slot);
+        entry.append(el('small','実効攻撃 '+attack+' · HP '+unit.hp+'/'+unit.max+
+          (unit.barrier?' · バリアあり':''),'bf-effect-stats'));
+        if(attack!==card.attack||unit.max!==card.hp)entry.append(el('small','基礎 '+card.attack+'/'+card.hp,'bf-effect-stats'));
+      }else if(card.cost!==unit.cost||card.evoke||card.enhance){
+        entry.append(el('small',(card.cost!==unit.cost?'元のコスト '+card.cost+' → ':'')+'通常コスト '+unit.cost,'bf-effect-stats'));
+      }
+      const active=!onBoard&&owner.cost>=B.actionCost(rules,unit,mode);
+      const normal=el('p',card.text,'bf-effect-text');
+      entry.append(normal);
+      if(!onBoard){
+        for(const [key,ability] of [['light',card.evoke],['boost',card.enhance]]){
+          if(!ability)continue;
+          const line=el('p',undefined,'bf-effect-mode');
+          line.toggleAttribute('data-active',active&&mode===key);
+          line.append(el('b',B.modeLabels[key]+' '+B.actionCost(rules,unit,key)),document.createTextNode(ability.text));
+          entry.append(line);
+        }
+      }
+      for(const text of B.cardTallies(card,owner,unit))entry.append(el('p',text,'bf-effect-tally'));
+      return entry;
+    }
     function leaveInvite(){
       invitedRoom='';roomInput='';
       const url=new URL(location.href);
@@ -10751,34 +10852,20 @@ SOFTWARE.
       }else if(next.dataset.battleInput===key)next.click();
     }
     function openingHand(main,b){
-      const chosen=new Set(), cards=B.battleProject(b,p).cards;
+      const chosen=new Set(), rules=B.battleProject(b,p), cards=rules.cards, mine=b.sides[0];
       const lessonRedraw=B.getLesson(b.config)?.opening;
       const grid=el('div',undefined,'bf-hand bf-opening-cards');
-      const details=el('p',undefined,'bf-opening-details');
-      details.setAttribute('aria-live','polite');
-      details.hidden=true;
+      const effects=el('div',undefined,'bf-effects-scroll bf-opening-effects');
+      const list=effectList(effects,'手札の効果','hand');
       const remote=b.config.mode==='online';
       const confirm=btn('この手札で開始',()=>dispatch({type:'opening-hand',uids:[...chosen]}),'primary',
         Boolean(lessonRedraw)||remote&&(online.state.busy||online.state.disconnected));
       const count=el('small','選択 0 / '+b.sides[0].hand.length+' 枚');
       count.setAttribute('role','status');
-      function inspectOpening(uid){
-        const card=uid===''?null:b.sides[0].hand.find(unit=>unit.uid===+uid);
-        details.hidden=!card;
-        if(!card){details.replaceChildren();return;}
-        const c=cards[card.id];
-        details.replaceChildren(el('strong',c.name),el('span',c.text));
-        if(c.evoke)details.append(el('span','軽量発動（'+c.evoke.cost+'）　'+c.evoke.text));
-        if(c.enhance)details.append(el('span','強化発動（'+c.enhance.cost+'）　'+c.enhance.text));
-        for(const value of B.cardTallies(c,b.sides[0]))details.append(el('span',value,'bf-card-tally'));
-      }
-      const look=lessonRedraw?null:dropdown('引き直さずにカード効果を見る',[
-        ['', 'カードを選択'],
-        ...b.sides[0].hand.map((u,i)=>[u.uid,(i+1)+'枚目　'+cards[u.id].name])
-      ],'',inspectOpening);
-      const lookSelect=look?.querySelector('select');
-      for(const [index,u] of b.sides[0].hand.entries()){
+      for(const [index,u] of mine.hand.entries()){
         const c=cards[u.id], marker=el('span','引き直す','bf-opening-mark');
+        const reference=cardEffect(rules,mine,u,String(index+1));
+        list.append(reference);
         marker.hidden=true;
         const button=tile(c,()=>{
           if(!chosen.delete(u.uid))chosen.add(u.uid);
@@ -10792,9 +10879,8 @@ SOFTWARE.
             confirm.toggleAttribute('data-guide-pointer',chosen.size>0);
             button.toggleAttribute('data-guide-pointer',!chosen.size);
           }
-          if(lookSelect)lookSelect.value=String(u.uid);
-          inspectOpening(u.uid);
-        },'');
+          reference.toggleAttribute('data-current',!marker.hidden);
+        },String(index+1));
         button.setAttribute('aria-label',(index+1)+'枚目　'+c.name+'　コスト '+c.cost);
         button.setAttribute('aria-pressed','false');
         if(lessonRedraw){
@@ -10815,8 +10901,7 @@ SOFTWARE.
         btn('ダンジョンに戻る',()=>{page='dungeon';dispatch({type:'home',abandon:true});}));
       if(b.config.tacticalPause)main.append(el('p',(b.config.weekly?'今週の対戦':'戦術試運転')+
         'では、リーダーに直撃が迫ると1戦に一度だけ作戦時間を使えます。','bf-notice'));
-      if(look)main.append(look);
-      main.append(details);
+      main.append(effects);
       if(lessonRedraw)main.append(btn('講座を中断',()=>dispatch({type:'surrender'})));
       if(remote){
         confirm.dataset.onlineConfirm='';
@@ -10836,7 +10921,7 @@ SOFTWARE.
       let next;
       if(step.pause)next=b.paused?'墓地と戦闘記録を見てから再開':'一時停止して墓地を見る';
       else if(step.finish)next='最後に盤面を振り返ろう';
-      else if(step.review)next=awaitingInspection?'光っているユニットの詳細を開く':'盤面と手札の変化を確認';
+      else if(step.review)next=awaitingInspection?'光っているユニットを選ぶ':'盤面と手札の変化を確認';
       else if(step.focus==='cost')next='コストゲージが満ちるまで待つ';
       else if(step.watch)next='金色の矢印の先端を追う';
       else if(!card)next='盤面とHPの変化を見る';
@@ -10919,13 +11004,14 @@ SOFTWARE.
       if(b.result)bar.append(el('small','決着'));
       else if(remote)bar.append(btn('降参する',()=>dispatch({type:'surrender'}),'',online.state.disconnected));
       else if(!guide?.pause)bar.append(btn(b.paused?'再開':'一時停止',()=>dispatch({type:'pause'}),'',introducing||planning));
-      main.append(bar);
+      const top=el('header',undefined,'bf-combat-header');
+      top.append(bar);main.append(top);
       if(dungeon){
         const ability=el('details',undefined,'bf-dungeon-ability');
         ability.open=Boolean(arena.dungeonAbilityOpen);
         ability.ontoggle=()=>{if(ability.isConnected)arena.dungeonAbilityOpen=ability.open;};
         ability.append(el('summary','敵の特殊能力　'+dungeon.rule),el('p',dungeon.effect));
-        main.append(ability);
+        top.append(ability);
       }
       if(remote&&b.result){
         const room=online.state, rematch=room.rematch;
@@ -10941,15 +11027,15 @@ SOFTWARE.
         actions.append(btn('ルームを退出',()=>online.leave(),rematch?'':'primary',room.busy));
         const record=el('p',recordText());record.dataset.onlineRecord='';
         result.append(record,actions);if(room.disconnected)result.append(btn('再接続する',()=>online.reconnect()));
-        main.append(result);
-        appendBattleLog(main,b.log);
+        top.append(result);
+        appendBattleLog(top,b.log);
       }else if(remote&&(b.paused||online.state.disconnected)){
-        const clock=el('p',undefined,'bf-notice');clock.dataset.matchClock='reconnect';main.append(clock);
+        const clock=el('p',undefined,'bf-notice');clock.dataset.matchClock='reconnect';top.append(clock);
       }
       if(stage?.goal){
         const goal=el('p',goalLabel(stage)+'　','bf-story-goal'), clock=el('strong');
         clock.dataset.goal=stage.goal.ticks;
-        goal.append(clock);main.append(goal);
+        goal.append(clock);top.append(goal);
       }
       const readout=el('div',undefined,'bf-readout');
       const overview=[];
@@ -11029,14 +11115,6 @@ SOFTWARE.
       }
       const actions=row(meter,boost);
       const inspectedUnit=inspected&&b.sides[inspected.side].board[inspected.i];
-      const info=el('p',undefined,'bf-hint');
-      if(inspectedUnit){const def=cards[inspectedUnit.id];info.textContent=def.name+'　基礎 '+def.attack+'/'+def.hp+'　実効攻撃 '+B.frontPower(inspectedUnit,inspected.i)+'　HP '+inspectedUnit.hp+'/'+inspectedUnit.max+'　バリア'+(inspectedUnit.barrier?'あり':'なし')+'　'+def.text;}
-      else info.textContent=d?(d.name+'　'+(hand.cost===d.cost?'':'元のコスト '+d.cost+' ／ 現在 '+hand.cost+'　')+
-        (currentMode==='light'?d.evoke.text:currentMode==='boost'?d.text+'　強化追加効果　'+d.enhance.text:d.text)):
-        guide?.review?'手札や盤面のユニットを選ぶと、現在の性能を確認できます。':
-        guide?.finish?'盤面のユニットを選ぶと詳細を表示します。':'';
-      if(guide?.review&&d)info.textContent=d.name+'　元のコスト '+d.cost+' ／ 現在 '+hand.cost+'　'+d.text;
-      info.hidden=!info.textContent;
       const immediate=real.find(a=>a.target===undefined);
       const spellMarks=!locked&&!gesture?.ghost&&immediate?B.forecastSpell(b,battleData,immediate)?.marks:undefined;
       if(!gesture?.ghost)arena.setSpellPreview(spellMarks);
@@ -11065,19 +11143,24 @@ SOFTWARE.
       }
       const controls=el('div',undefined,'bf-battle-controls');
       const notes=inspectedUnit?cards[inspectedUnit.id]:d;
-      const cardReference=inspectedUnit?'board-'+inspected.side+'-'+inspectedUnit.uid:hand?'hand-'+hand.uid:null;
-      const tallies=B.cardTallies(notes,inspectedUnit?b.sides[inspected.side]:mine,inspectedUnit,inspectedUnit?undefined:currentMode);
+      const effects=el('div',undefined,'bf-effects-scroll');
+      effects.tabIndex=0;
+      effects.dataset.battleFocus='card-effects';
+      effects.setAttribute('role','region');
+      effects.setAttribute('aria-label','戦闘中のカード効果');
+      const glossary=new Set();
+      const handEffects=mine.hand.length?effectList(effects,'手札の効果','hand'):null;
       const handEl=el('div',undefined,'bf-hand');
       mine.hand.forEach((u,index)=>{
-        const c=cards[u.id],n=tile(c,()=>selectCard(u.uid),String(index+1));
+        const label=String(index+1),c=cards[u.id],n=tile(c,()=>selectCard(u.uid),'');
         const mode=!b.autoModes&&guide&&guide.card===u.id?guide.mode:B.actionMode(battleData,u,mine.cost);
         const price=B.actionCost(battleData,u,mode);
-        n.title=c.name;
+        n.title=label+' · '+c.name;
         n.querySelector('img').alt='';
         n.querySelector('.bf-price').textContent=price;
         n.dataset.battleInput='card-'+u.uid;n.dataset.handUid=u.uid;
         n.dataset.dragReady=String(!locked);
-        if(c.kind==='unit')n.querySelector('small').textContent=c.rarity+'　'+u.atk+' / '+u.hp;
+        n.querySelector('small').textContent=label+' · '+(c.kind==='unit'?u.atk+' / '+u.hp:'スペル');
         if(mode)n.append(el('span',mode==='light'?'軽量':'強化','bf-hand-mode'));
         n.classList.toggle('selected',u.uid===selected);
         n.setAttribute('aria-pressed',String(u.uid===selected));
@@ -11085,7 +11168,23 @@ SOFTWARE.
         n.classList.toggle('bf-tutorial-card',!locked&&guide?.card===u.id&&hand?.id!==u.id);
         n.toggleAttribute('data-guide-pointer',n.classList.contains('bf-tutorial-card'));
         n.disabled=introducing||Boolean(b.result)||Boolean(guide&&!guide.review&&guide.card!==u.id);handEl.append(n);
+        handEffects.append(cardEffect(battleData,mine,u,label,{mode,chosen:u.uid===selected}));
+        for(const tip of B.cardNotes(c))glossary.add(tip);
       });
+      if(b.sides.some(side=>side.board.some(Boolean))){
+        const boardEffects=effectList(effects,'盤面のユニット効果','board');
+        b.sides.forEach((owner,side)=>owner.board.forEach((unit,slot)=>{
+          if(!unit)return;
+          const label=(side?'相手':'自分')+'・'+lessonSlots[slot];
+          boardEffects.append(cardEffect(battleData,owner,unit,label,{slot,chosen:side===inspected?.side&&slot===inspected.i}));
+          for(const tip of B.cardNotes(cards[unit.id]))glossary.add(tip);
+        }));
+      }
+      if(glossary.size){
+        const tips=el('aside',undefined,'bf-effect-glossary');
+        for(const tip of glossary)tips.append(el('p',tip,'bf-keyword-note'));
+        effects.append(tips);
+      }
       let attackCaption, contactCaption;
       if(guide&&!b.result){
         const panel=lessonGuide(b,lesson,guide,cards,hand,currentMode,locked);
@@ -11095,7 +11194,11 @@ SOFTWARE.
           attackCaption.append(route,time);
           panel.append(attackCaption);
         }
-        if(guide.review&&inspectedUnit)panel.append(info);
+        if(guide.review&&inspectedUnit){
+          const card=cards[inspectedUnit.id];
+          panel.append(el('p',card.name+'　基礎 '+card.attack+'/'+card.hp+'　実効攻撃 '+B.frontPower(inspectedUnit,inspected.i)+
+            '　HP '+inspectedUnit.hp+'/'+inspectedUnit.max+'　'+card.text,'bf-hint'));
+        }
         controls.append(panel);
       }else if(!lesson&&!locked){
         let next='手札を選ぶか、盤面へドラッグ';
@@ -11146,21 +11249,8 @@ SOFTWARE.
         controls.append(plan);
       }
       controls.append(handEl);
-      let reference=controls;
-      if(!lesson&&notes){
-        reference=el('details',undefined,'bf-card-reference');
-        reference.dataset.cardReference=cardReference;
-        reference.open=root.contains(arena.element)&&
-          root.querySelector('.bf-card-reference[open]')?.dataset.cardReference===cardReference;
-        const summary=el('summary',d&&notes!==d?notes.name+'の効果と現在値':'カードの効果と現在値');
-        summary.dataset.battleFocus=cardReference;
-        reference.append(summary);
-      }
-      if(!info.parentNode)reference.append(info);
-      if(notes)for(const tip of B.cardNotes(notes))reference.append(el('p',tip,'bf-keyword-note'));
-      if(tallies.length)controls.append(el('p',tallies.join('　／　'),'bf-card-tally'));
-      if(reference!==controls)controls.append(reference);
       main.append(controls);
+      if(effects.childElementCount)main.append(effects);
       if(b.paused&&!b.result&&!remote){
         const box=el('div',undefined,'bf-pause');box.append(h('一時停止'),el('p','自分の墓地　'+(mine.grave.map(id=>cards[id].name).join('・')||'空')),el('p','相手の墓地　'+(other.grave.map(id=>cards[id].name).join('・')||'空')),el('p',b.events.slice(-6).join(' ／ ')),btn('再開',()=>dispatch({type:'pause'}),'primary'),btn(guide?'講座を中断':'降参する',()=>dispatch({type:'surrender'})));main.append(box);
       }
@@ -11462,6 +11552,7 @@ SOFTWARE.
       const muteHadFocus=hadFocus&&active.classList.contains('bf-mute-toggle');
       root.toggleAttribute('data-reduced',reduced);
       const s=state(), b=s.battle, x=profile();
+      const effectScroll=arena?.battle===b?root.querySelector('.bf-effects-scroll')?.scrollTop:undefined;
       const recovering=Boolean(resumeBattle&&b===resumeBattle&&!online.state.session);
       syncAudio(s);
       const showOpening=!recovering&&s.screen==='battle'&&b.opening;
@@ -11540,6 +11631,8 @@ SOFTWARE.
             (battleFocus==='begin-plan'&&node.dataset.battleInput==='skip-plan'));
           (replacement||root).focus({preventScroll:true});
         }
+        const effects=root.querySelector('.bf-effects-scroll');
+        if(effects&&effectScroll!==undefined)effects.scrollTop=effectScroll;
         animate(b);
         paintDrag();
       }else{
@@ -11666,6 +11759,7 @@ SOFTWARE.
         else if(!online.state.session&&s.battle.tactics?.state!=='planning')dispatch({type:'pause'});
         return;
       }
+      if(e.target.closest?.('.bf-effects-scroll'))return;
       if(s.battle.paused)return;
       if(/^[1-5]$/.test(e.key)){
         const u=s.battle.sides[0].hand[+e.key-1], guide=B.tutorialStep(s.battle);
